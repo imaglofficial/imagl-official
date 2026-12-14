@@ -4,6 +4,6 @@
   NEVER paste your service_role key into a public website.
 */
 window.IMAGL_CONFIG = {
-  SUPABASE_URL: "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE",
-  SUPABASE_ANON_KEY: "PASTE_YOUR_SUPABASE_ANON_PUBLIC_KEY_HERE"
+  SUPABASE_URL: "https://tjtsdhzaervdcfmaeobz.supabase.co/",
+  SUPABASE_ANON_KEY: "sb_publishable_yge1edSmEdHP4nP6DkW1ng_74KCZWvS"
 };
