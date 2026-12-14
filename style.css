@@ -97,7 +97,7 @@ input:focus,textarea:focus { border-color:var(--red); box-shadow:0 0 0 3px rgba(
 .community-top h2 { margin-bottom:18px; }
 .community-symbol { width:150px; height:150px; display:grid; place-items:center; border:1px solid rgba(151,0,29,.25); border-radius:50%; color:var(--red); font:700 58px Oswald,sans-serif; transform:rotate(-9deg); }
 .community-symbol span { color:#c90b31; }
-.post-form { padding:25px; background:#fff; border:1px solid var(--line); }
+.post-form { padding:25px; background:#fff; border:1px solid var(--line); font-size:16px }
 .post-controls { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-top:15px; }
 .post-controls span { color:#8a7075; font-size:11px; }
 .community-feed { display:grid; gap:12px; margin-top:20px; }
