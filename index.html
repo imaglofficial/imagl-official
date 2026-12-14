@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8f0018">
+  <meta name="description" content="IMAGL OFFICIAL — I AM A GOOD LISTENER. Every story deserves to be heard.">
+  <title>IMAGL OFFICIAL — I AM A GOOD LISTENER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="IMAGL OFFICIAL home">
+      <span class="brand-mark">IMAGL</span>
+      <span class="brand-sub">OFFICIAL</span>
+    </a>
+    <nav class="nav">
+      <a href="#about">About</a>
+      <a href="#share-story">Share Your Story</a>
+      <a href="#community">Community</a>
+    </nav>
+    <a class="header-cta" href="#share-story">Share a Story <span>↗</span></a>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow"><span></span> A PLACE WHERE EVERY VOICE MATTERS</p>
+        <h1>I AM A<br><em>GOOD LISTENER.</em></h1>
+        <div class="hero-rule"></div>
+        <p class="hero-copy">Every story has a meaning. Every voice deserves respect.<br>Share your journey and inspire someone today.</p>
+        <div class="hero-actions">
+          <a class="button button-light" href="#share-story">SHARE YOUR STORY <span>→</span></a>
+          <a class="text-link" href="#about">DISCOVER OUR MISSION <span>↓</span></a>
+        </div>
+        <div class="hero-stamp" aria-hidden="true"><span>IMAGL</span><small>EVERY STORY<br>MATTERS</small></div>
+      </div>
+      <div class="hero-bottom"><span>IMAGL OFFICIAL</span><span>LISTEN • UNDERSTAND • INSPIRE</span><span>EST. WITH HEART</span></div>
+    </section>
+
+    <section class="intro section" id="about">
+      <div class="section-kicker">01 / OUR PURPOSE</div>
+      <div class="intro-grid">
+        <h2>YOUR STORY<br>MATTERS<span>.</span></h2>
+        <div>
+          <p class="lead">Welcome to IMAGL OFFICIAL — I AM A GOOD LISTENER.</p>
+          <p>This is a space for real people and real experiences. Share your struggles, dreams, lessons, achievements, and moments that changed your life. Your words may help someone feel understood, less alone, or brave enough to take their next step.</p>
+          <p>We believe in listening without judgment and connecting through honest stories.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement">
+      <div class="statement-mark">“</div>
+      <p>ONE STORY CAN<br><strong>INSPIRE A THOUSAND.</strong></p>
+      <span>LISTEN WITH YOUR HEART.</span>
+    </section>
+
+    <section class="story-section section" id="share-story">
+      <div class="section-kicker">02 / YOUR VOICE</div>
+      <div class="section-heading">
+        <h2>SHARE YOUR<br><span>STORY.</span></h2>
+        <p>Your experience could make a difference in someone’s life. Send it to us below.</p>
+      </div>
+      <form id="story-form" class="form-card">
+        <div class="form-row">
+          <label>Your name<input name="name" type="text" placeholder="Your name" required maxlength="80"></label>
+          <label>Email address<input name="email" type="email" placeholder="you@example.com" required maxlength="160"></label>
+        </div>
+        <label>Story title<input name="title" type="text" placeholder="Give your story a title" required maxlength="140"></label>
+        <label>Your story<textarea name="body" rows="7" placeholder="Write your story here..." required minlength="30"></textarea></label>
+        <label class="checkline"><input name="permission" type="checkbox"> I give IMAGL OFFICIAL permission to contact me about featuring my story on its YouTube channel.</label>
+        <button class="button button-red" type="submit">SUBMIT YOUR STORY <span>→</span></button>
+        <p class="form-note" id="story-status">Your story will be reviewed respectfully. Please do not include passwords or sensitive personal information.</p>
+      </form>
+    </section>
+
+    <section class="community section" id="community">
+      <div class="section-kicker">03 / THE COMMUNITY</div>
+      <div class="community-top">
+        <div><h2>LET’S KEEP<br><span>CONNECTING.</span></h2><p>Share a thought, a lesson, or a little encouragement with the community.</p></div>
+        <div class="community-symbol">I<span>M</span></div>
+      </div>
+      <form id="post-form" class="post-form">
+        <label class="sr-only" for="post-content">Write a community post</label>
+        <textarea id="post-content" name="content" rows="3" placeholder="What would you like to share?" required maxlength="1000"></textarea>
+        <div class="post-controls"><span>Be kind. Be respectful. Be real.</span><button class="button button-red" type="submit">PUBLISH POST ↗</button></div>
+      </form>
+      <div id="community-feed" class="community-feed"><p class="empty-state">Community posts will appear here when the website database is connected.</p></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#home"><span class="brand-mark">IMAGL</span><span class="brand-sub">OFFICIAL</span></a>
+    <p>I AM A GOOD LISTENER. — EVERY STORY DESERVES TO BE HEARD.</p>
+    <a href="#home">BACK TO TOP ↑</a>
+    <small>© <span id="year"></span> IMAGL OFFICIAL. ALL RIGHTS RESERVED.</small>
+  </footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
