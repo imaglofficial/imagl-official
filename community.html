@@ -1,1 +1,84 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#97001d"><title>COMMUNITY | IMAGL OFFICIAL</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="css/community.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="js/client.js"></script><script src="js/common.js"></script><script src="js/community.js"></script></head><body><nav class="top-links"><a href="index.html">IMAGL HOME</a><a href="stories.html">Stories</a><a href="share-story.html">Share Story</a><a href="community.html">Community</a><a href="youtube.html">YouTube</a><a href="profile.html">Profile</a><a href="notifications.html">Notifications</a></nav><main class="page-wrap"><p class="section-kicker">IMAGL OFFICIAL · EVERY VOICE MATTERS</p><h1>COMMUNITY</h1><section class="panel"><form data-post-form><label class="field">Share a thought<textarea name="content" rows="3" required maxlength="1000"></textarea></label><button class="button button-red">POST</button><p id="status" role="status"></p></form></section><div class="page-wrap" data-feed>Loading community…</div></main><script src="js/auth.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#97001d">
+<title>COMMUNITY | IMAGL OFFICIAL</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/community.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="js/client.js"></script>
+<script src="js/common.js"></script>
+<script src="js/community.js"></script>
+</head>
+
+<body>
+
+<nav class="top-links">
+<a href="index.html">IMAGL HOME</a>
+<a href="stories.html">Stories</a>
+<a href="share-story.html">Share Story</a>
+<a href="community.html">Community</a>
+<a href="youtube.html">YouTube</a>
+<a href="profile.html">Profile</a>
+<a href="notifications.html">Notifications</a>
+</nav>
+
+<main class="page-wrap">
+
+<p class="section-kicker">IMAGL OFFICIAL · EVERY VOICE MATTERS</p>
+
+<h1>COMMUNITY</h1>
+
+<section class="panel">
+
+<h2>COMMUNITY POSTS</h2>
+
+<div class="community-counter">
+<p>Total Community Posts</p>
+<h2 id="community-total">Loading...</h2>
+</div>
+
+<form data-post-form>
+
+<label class="field">
+Your Name (Optional)
+<input type="text" name="author_name"
+maxlength="60" placeholder="Enter your name">
+</label>
+
+<label class="field">
+Your Country (Optional)
+<input type="text" name="author_country"
+maxlength="60" placeholder="Enter your country">
+</label>
+
+<label class="field">
+Share a thought
+<textarea name="content" rows="3"
+required maxlength="1000"
+placeholder="Share your thoughts with the community..."></textarea>
+</label>
+
+<button class="button button-red" type="submit">POST</button>
+
+<p id="status" role="status"></p>
+
+</form>
+
+</section>
+
+<div class="page-wrap" data-feed>
+Loading community…
+</div>
+
+</main>
+
+<script src="js/auth.js"></script>
+
+</body>
+</html>
