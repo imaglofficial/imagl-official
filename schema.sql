@@ -1,0 +1,66 @@
+-- IMAGL OFFICIAL Digital Community schema. Run in Supabase SQL Editor.
+create extension if not exists pgcrypto;
+
+create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, display_name text, bio text default '', avatar_url text, created_at timestamptz default now());
+create table if not exists public.stories (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null, title text not null, body text not null, name text, category text default 'General', display_name text, is_anonymous boolean default false, contact_email text, youtube_permission boolean default false, allow_publication boolean default false, status text not null default 'pending' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
+create table if not exists public.posts (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, content text not null check(length(content) between 1 and 1000), status text not null default 'approved' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
+create table if not exists public.post_likes (post_id uuid references public.posts(id) on delete cascade, user_id uuid references auth.users(id) on delete cascade, created_at timestamptz default now(), primary key(post_id,user_id));
+create table if not exists public.comments (id uuid primary key default gen_random_uuid(), post_id uuid references public.posts(id) on delete cascade, user_id uuid references auth.users(id) on delete cascade, content text not null check(length(content) between 1 and 1000), created_at timestamptz default now());
+create table if not exists public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, title text not null, body text not null, is_read boolean default false, created_at timestamptz default now());
+create table if not exists public.questions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, question text not null check(length(question) between 1 and 2000), status text default 'new', created_at timestamptz default now());
+
+-- Upgrade the earlier IMAGL tables created by the first website version.
+alter table public.stories add column if not exists id uuid default gen_random_uuid();
+alter table public.stories add column if not exists user_id uuid references auth.users(id) on delete set null;
+alter table public.stories add column if not exists name text;
+alter table public.stories add column if not exists category text default 'General';
+alter table public.stories add column if not exists display_name text;
+alter table public.stories add column if not exists is_anonymous boolean default false;
+alter table public.stories add column if not exists youtube_permission boolean default false;
+alter table public.stories add column if not exists allow_publication boolean default false;
+alter table public.stories alter column name drop not null;
+alter table public.stories alter column contact_email drop not null;
+alter table public.stories add column if not exists created_at timestamptz default now();
+alter table public.posts add column if not exists id uuid default gen_random_uuid();
+alter table public.posts add column if not exists user_id uuid references auth.users(id) on delete cascade;
+alter table public.posts add column if not exists status text default 'approved';
+alter table public.posts add column if not exists created_at timestamptz default now();
+do $$ begin
+  if not exists (select 1 from pg_constraint where conrelid='public.stories'::regclass and contype='p') then alter table public.stories add constraint stories_pkey primary key(id); end if;
+  if not exists (select 1 from pg_constraint where conrelid='public.posts'::regclass and contype='p') then alter table public.posts add constraint posts_pkey primary key(id); end if;
+end $$;
+
+create or replace function public.is_imagl_admin() returns boolean language sql stable security definer set search_path=public as $$ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $$;
+
+-- Create a profile automatically after signup.
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into public.profiles(id,display_name) values(new.id,coalesce(new.raw_user_meta_data->>'display_name','')); return new; end; $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+
+alter table public.profiles enable row level security; alter table public.stories enable row level security; alter table public.posts enable row level security; alter table public.post_likes enable row level security; alter table public.comments enable row level security; alter table public.notifications enable row level security; alter table public.questions enable row level security;
+
+-- Profiles: public display names/bios; users update only their own profile.
+drop policy if exists profiles_read on public.profiles; create policy profiles_read on public.profiles for select using (true);
+drop policy if exists profiles_update_self on public.profiles; create policy profiles_update_self on public.profiles for update using(auth.uid()=id) with check(auth.uid()=id);
+-- Stories: anonymous or signed-in submissions are pending; only approved stories are public. Admin sees/moderates all.
+drop policy if exists stories_public_read on public.stories; create policy stories_public_read on public.stories for select using(status='approved' or auth.uid()=user_id or public.is_imagl_admin());
+drop policy if exists stories_submit on public.stories; create policy stories_submit on public.stories for insert with check(status='pending' and (user_id is null or user_id=auth.uid()));
+drop policy if exists stories_admin_update on public.stories; create policy stories_admin_update on public.stories for update using(public.is_imagl_admin()) with check(public.is_imagl_admin());
+-- Posts: signed-in users may create; public sees approved; admin moderates.
+drop policy if exists posts_read on public.posts; create policy posts_read on public.posts for select using(status='approved' or user_id=auth.uid() or public.is_imagl_admin());
+drop policy if exists posts_insert on public.posts; create policy posts_insert on public.posts for insert with check(auth.uid()=user_id);
+drop policy if exists posts_admin_update on public.posts; create policy posts_admin_update on public.posts for update using(public.is_imagl_admin()) with check(public.is_imagl_admin());
+-- Likes and comments.
+drop policy if exists likes_read on public.post_likes; create policy likes_read on public.post_likes for select using(true);
+drop policy if exists likes_insert_self on public.post_likes; create policy likes_insert_self on public.post_likes for insert with check(auth.uid()=user_id);
+drop policy if exists likes_delete_self on public.post_likes; create policy likes_delete_self on public.post_likes for delete using(auth.uid()=user_id);
+drop policy if exists comments_read on public.comments; create policy comments_read on public.comments for select using(true);
+drop policy if exists comments_insert_self on public.comments; create policy comments_insert_self on public.comments for insert with check(auth.uid()=user_id);
+drop policy if exists comments_delete_self_or_admin on public.comments; create policy comments_delete_self_or_admin on public.comments for delete using(auth.uid()=user_id or public.is_imagl_admin());
+-- Private user data.
+drop policy if exists notifications_self on public.notifications; create policy notifications_self on public.notifications for select using(auth.uid()=user_id);
+drop policy if exists notifications_update_self on public.notifications; create policy notifications_update_self on public.notifications for update using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists questions_insert_self on public.questions; create policy questions_insert_self on public.questions for insert with check(auth.uid()=user_id);
+drop policy if exists questions_admin_read on public.questions; create policy questions_admin_read on public.questions for select using(public.is_imagl_admin());
+
+-- NOTE: never expose service_role key. Set admin role only from a trusted server / Supabase dashboard Auth user app_metadata, not from a public form.

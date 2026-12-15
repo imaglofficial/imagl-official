@@ -6,7 +6,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
 function showStatus(element, message, error = false) {
   element.textContent = message;
-  element.style.color = error ? "#b00020" : "#52734d";
+  element.style.color = error ? "#c20b2c" : "#650014";
 }
 
 async function supabaseRequest(table, method, body, query = "") {
@@ -54,7 +54,7 @@ storyForm.addEventListener("submit", async (event) => {
 });
 
 const postForm = document.getElementById("post-form");
-postForm.addEventListener("submit", async (event) => {
+if (postForm) postForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const content = document.getElementById("post-content").value.trim();
   if (!content) return;

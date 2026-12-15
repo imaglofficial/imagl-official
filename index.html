@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#8f0018">
+  <meta name="theme-color" content="#97001d">
   <meta name="description" content="IMAGL OFFICIAL — I AM A GOOD LISTENER. Every story deserves to be heard.">
   <title>IMAGL OFFICIAL — I AM A GOOD LISTENER</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,10 +21,12 @@
     <nav class="nav">
       <a href="#about">About</a>
       <a href="#founder">Founder</a>
-      <a href="#share-story">Share Your Story</a>
-      <a href="#community">Community</a>
+      <a href="stories.html">Stories</a>
+      <a href="share-story.html">Share Your Story</a>
+      <a href="community.html">Community</a>
+      <a href="youtube.html">YouTube</a>
     </nav>
-    <a class="header-cta" href="#share-story">Share a Story <span>↗</span></a>
+    <a class="header-cta" href="login.html">Login / Sign Up <span>↗</span></a>
   </header>
 
   <main id="home">
@@ -115,33 +117,15 @@
       <div class="section-kicker">04 / THE COMMUNITY</div>
       <div class="community-top">
         <div><h2>LET’S KEEP<br><span>CONNECTING.</span></h2><p>Share a thought, a lesson, or a little encouragement with the community.</p></div>
-      
+        <div class="community-symbol">I<span>M</span></div>
       </div>
-      <form id="post-form" class="post-form">
-        <label class="sr-only" for="post-content">Write a community post</label>
-        <textarea id="post-content" name="content" rows="3" placeholder="What would you like to share?" required maxlength="1000"></textarea>
-        <div class="post-controls"><span>Be kind. Be respectful. Be real.</span><button class="button button-red" type="submit">PUBLISH POST ↗</button></div>
-      </form>
-      <div id="community-feed" class="community-feed"><p class="empty-state">Community posts will appear here when the website database is connected.</p></div>
+      <div class="panel">
+        <p>Join the IMAGL community to share thoughts, connect with others, like posts, and leave respectful comments.</p>
+        <a class="button button-red" href="community.html">EXPLORE COMMUNITY ↗</a>
+      </div>
     </section>
   </main>
-<section class="instagram-section">
-  <h2>CONNECT WITH US</h2>
 
-  <img
-    src="assets/instagram-profile.jpeg"
-    alt="IMAGL OFFICIAL Instagram"
-  >
-
-  <h3>@imaglofficial</h3>
-  <p>Follow IMAGL OFFICIAL on Instagram</p>
-
-  <a href="https://www.instagram.com/imaglofficial/"
-     target="_blank"
-     rel="noopener noreferrer">
-    FOLLOW ON INSTAGRAM
-  </a>
-</section>
   <footer class="footer">
     <a class="brand footer-brand" href="#home" aria-label="IMAGL OFFICIAL home"><img class="footer-logo" src="assets/imagl-official-logo.jpeg" alt="IMAGL OFFICIAL logo"></a>
     <p>I AM A GOOD LISTENER. — EVERY STORY DESERVES TO BE HEARD.</p>
@@ -149,6 +133,9 @@
     <small>© <span id="year"></span> IMAGL OFFICIAL. ALL RIGHTS RESERVED.</small>
   </footer>
   <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/client.js"></script>
   <script src="app.js"></script>
+  <link rel="stylesheet" href="css/community.css">
 </body>
 </html>
