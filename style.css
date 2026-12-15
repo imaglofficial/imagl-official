@@ -154,7 +154,7 @@ button:hover,.button:hover,.header-cta:hover{background:var(--red-deep);border-c
 .button-light{background:#fff;color:var(--red);border-color:#fff}
 .notice,.pill{background:#fff2f4;color:var(--red-deep);border:1px solid var(--line)}
 .top-links{background:var(--red-deep);color:#fff}
-.top-links a{color:#fff}
+.top-links a{color:#fff;margin-right:20px;}
 .danger,.error,.status-error{color:var(--red-bright)}
 .success,.status-success{color:var(--red-deep)}
 footer,.site-footer{background:var(--red-dark);color:#fff}
