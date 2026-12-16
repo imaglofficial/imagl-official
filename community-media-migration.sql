@@ -105,6 +105,7 @@ drop policy if exists "Users delete own posts" on public.posts;
 create policy "Users delete own posts" on public.posts
 for delete to authenticated using ((select auth.uid()) = user_id);
 
+drop policy if exists profiles_update_self on public.profiles;
 drop policy if exists "Users update own profile" on public.profiles;
 create policy "Users update own profile" on public.profiles
 for update to authenticated using ((select auth.uid()) = id)
