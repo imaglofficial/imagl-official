@@ -80,6 +80,6 @@ create policy community_media_update_self on storage.objects for update to authe
 drop policy if exists community_media_delete_self on storage.objects;
 create policy community_media_delete_self on storage.objects for delete to authenticated using (bucket_id = 'community-media' and (storage.foldername(name))[1] = auth.uid()::text);
 
+revoke all on public.follows, public.community_stories from anon, authenticated;
 grant select on public.follows, public.community_stories to anon, authenticated;
-grant insert, delete on public.follows to authenticated;
-grant insert, delete on public.community_stories to authenticated;
+grant insert, delete on public.follows, public.community_stories to authenticated;
