@@ -1,5 +1,6 @@
 -- IMAGL social-media upgrade for existing installations.
 -- Safe to run more than once in Supabase SQL Editor.
+alter table public.profiles add column if not exists role text not null default 'user';
 alter table public.posts add column if not exists image_url text;
 alter table public.posts add column if not exists id uuid default gen_random_uuid();
 alter table public.posts add column if not exists user_id uuid references auth.users(id) on delete cascade;
