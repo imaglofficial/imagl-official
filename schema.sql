@@ -224,3 +224,30 @@ create policy post_likes_delete_self on public.post_likes
 for delete to authenticated using ((select auth.uid()) = user_id);
 revoke update on public.post_likes from anon, authenticated;
 grant insert, delete on public.post_likes to authenticated;
+
+
+-- Consolidate public story reads and keep submissions pending admin review.
+drop policy if exists imagl_public_posts_read_v1 on public.posts;
+drop policy if exists "Story owners and admins can read stories" on public.stories;
+drop policy if exists stories_public_read on public.stories;
+create policy stories_public_read on public.stories
+for select to public using (
+  (status = 'approved' and allow_publication = true)
+  or (select auth.uid()) = user_id
+  or (select public.is_imagl_admin())
+  or exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin')
+);
+drop policy if exists "Stories can be submitted by anyone" on public.stories;
+create policy "Stories can be submitted by anyone" on public.stories
+for insert to public with check (status = 'pending' and (user_id is null or (select auth.uid()) = user_id));
+drop policy if exists "Admins update story status" on public.stories;
+create policy "Admins update story status" on public.stories
+for update to authenticated
+using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'))
+with check (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
+drop policy if exists "Admins read reports" on public.reports;
+create policy "Admins read reports" on public.reports
+for select to authenticated using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
+drop policy if exists "Users report posts" on public.reports;
+create policy "Users report posts" on public.reports
+for insert to authenticated with check ((select auth.uid()) = reporter_id);
