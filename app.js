@@ -2,7 +2,8 @@ const config = window.IMAGL_CONFIG || {};
 const isConfigured = config.SUPABASE_URL && config.SUPABASE_ANON_KEY &&
   !config.SUPABASE_URL.includes("PASTE_") && !config.SUPABASE_ANON_KEY.includes("PASTE_");
 
-const year = document.getElementById("year");\nif (year) year.textContent = new Date().getFullYear();
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
 
 function showStatus(element, message, error = false) {
   element.textContent = message;
@@ -28,9 +29,10 @@ async function supabaseRequest(table, method, body, query = "") {
 }
 
 const storyForm = document.getElementById("story-form");
-storyForm.addEventListener("submit", async (event) => {
+if (storyForm) storyForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const status = document.getElementById("story-status");\n  if (!storyForm || !status) return;
+  const status = document.getElementById("story-status");
+  if (!storyForm || !status) return;
   if (!isConfigured) {
     showStatus(status, "Website design is ready, but database connection is not set up yet. Add your Supabase URL and anon key in config.js.", true);
     return;
@@ -42,6 +44,7 @@ storyForm.addEventListener("submit", async (event) => {
     title: String(data.get("title")).trim(),
     body: String(data.get("body")).trim(),
     youtube_permission: data.get("permission") === "on",
+    allow_publication: data.get("public_permission") === "on",
     status: "pending"
   };
   try {
