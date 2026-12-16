@@ -23,7 +23,7 @@ do $$ begin
   if not exists (select 1 from pg_constraint where conrelid='public.posts'::regclass and contype='p') then alter table public.posts add constraint posts_pkey primary key(id); end if;
   if not exists (select 1 from pg_constraint where conrelid='public.stories'::regclass and contype='p') then alter table public.stories add constraint stories_pkey primary key(id); end if;
 end $$;
-create or replace function public.is_imagl_admin() returns boolean language sql stable security definer set search_path=public as $ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $;
+create or replace function public.is_imagl_admin() returns boolean language sql stable set search_path=public as $ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $;
 drop policy if exists stories_public_read on public.stories;
 create policy stories_public_read on public.stories for select using ((status='approved' and allow_publication=true) or auth.uid()=user_id or public.is_imagl_admin());
 
@@ -83,3 +83,46 @@ create policy community_media_delete_self on storage.objects for delete to authe
 revoke all on public.follows, public.community_stories from anon, authenticated;
 grant select on public.follows, public.community_stories to anon, authenticated;
 grant insert, delete on public.follows, public.community_stories to authenticated;
+
+
+-- Client-facing security hardening. Public may read, but only signed-in owners may post/follow/upload stories.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.is_imagl_admin() from public, anon, authenticated;
+grant execute on function public.is_imagl_admin() to anon, authenticated;
+do $$ begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    execute 'revoke execute on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end $$;
+
+drop policy if exists "Allow public to submit posts" on public.posts;
+drop policy if exists imagl_guest_posts_insert_v1 on public.posts;
+drop policy if exists posts_insert on public.posts;
+drop policy if exists "Signed-in users create own posts" on public.posts;
+create policy "Signed-in users create own posts" on public.posts
+for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "Users delete own posts" on public.posts;
+create policy "Users delete own posts" on public.posts
+for delete to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users update own profile" on public.profiles;
+create policy "Users update own profile" on public.profiles
+for update to authenticated using ((select auth.uid()) = id)
+with check ((select auth.uid()) = id and role = 'user');
+
+drop policy if exists follows_insert_self on public.follows;
+create policy follows_insert_self on public.follows
+for insert to authenticated with check ((select auth.uid()) = follower_id and follower_id <> following_id);
+drop policy if exists follows_delete_self on public.follows;
+create policy follows_delete_self on public.follows
+for delete to authenticated using ((select auth.uid()) = follower_id);
+
+drop policy if exists community_stories_read_active on public.community_stories;
+create policy community_stories_read_active on public.community_stories
+for select using (expires_at > now() or (select auth.uid()) = user_id);
+drop policy if exists community_stories_insert_self on public.community_stories;
+create policy community_stories_insert_self on public.community_stories
+for insert to authenticated with check ((select auth.uid()) = user_id and expires_at > now() and expires_at <= now() + interval '25 hours');
+drop policy if exists community_stories_delete_self on public.community_stories;
+create policy community_stories_delete_self on public.community_stories
+for delete to authenticated using ((select auth.uid()) = user_id);
