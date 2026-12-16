@@ -1,120 +1,30 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const form = document.querySelector('[data-post-form]');
-  const feed = document.querySelector('[data-feed]');
-  const statusBox = document.querySelector('#status');
-  const counter = document.querySelector('#community-total');
-  if (!feed) return;
-  if (!window.sb) {
-    feed.innerHTML = '<p class="feed-empty">Community is temporarily unavailable. Please try again soon.</p>';
-    if (counter) counter.textContent = '—';
-    return;
-  }
-  if (form) form.addEventListener('submit', submitPost);
-  loadFeed();
+  const form=document.querySelector('[data-post-form]'), feed=document.querySelector('[data-feed]');
+  const statusBox=document.querySelector('#status'), counter=document.querySelector('#community-total');
+  const storyStrip=document.querySelector('[data-story-strip]'), storyForm=document.querySelector('[data-story-form]');
+  const viewer=document.querySelector('[data-story-viewer]');
+  if(!feed||!window.sb){if(feed)feed.innerHTML='<p class="feed-empty">Community is temporarily unavailable. Please try again soon.</p>';return}
+  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const when=value=>value?new Date(value).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'A moment ago';
+  const initials=name=>String(name||'IM').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'IM';
+  const say=(box,message,bad=false)=>{if(box){box.textContent=message;box.style.color=bad?'#c20b2c':'#650014'}};
+  const safeImage=url=>{try{const u=new URL(url);return u.protocol==='https:'&&u.hostname===new URL(window.IMAGL_CONFIG.SUPABASE_URL).hostname?u.href:''}catch{return ''}};
+  async function currentUser(){const {data,error}=await sb.auth.getSession();if(error)throw error;return data?.session?.user||null}
+  async function requireUser(){const user=await currentUser();if(!user){say(statusBox,'Please log in to share, like, follow, or comment.');setTimeout(()=>location.assign('login.html'),350);return null}return user}
+  async function uploadImage(file,userId,prefix){if(!file||!file.size)return null;if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error('Use a JPEG, PNG, WebP, or GIF image.');if(file.size>8*1024*1024)throw new Error('Images must be 8 MB or smaller.');const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];const path=userId+'/'+prefix+'-'+crypto.randomUUID()+'.'+ext;const {error}=await sb.storage.from('community-media').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});if(error)throw error;return {path,url:sb.storage.from('community-media').getPublicUrl(path).data.publicUrl}}
+  async function namesFor(ids){const unique=[...new Set(ids.filter(Boolean))];if(!unique.length)return new Map();const {data,error}=await sb.from('profiles').select('id,display_name,avatar_url').in('id',unique);if(error)return new Map();return new Map((data||[]).map(p=>[p.id,p]))}
+  if(form)form.addEventListener('submit',submitPost);
+  if(storyForm)storyForm.addEventListener('submit',submitStory);
+  const closeStory=()=>{if(viewer){viewer.hidden=true;viewer.querySelector('[data-story-image]').src='';document.body.classList.remove('story-open')}};
+  viewer?.querySelector('[data-story-close]')?.addEventListener('click',closeStory);
+  viewer?.addEventListener('click',e=>{if(e.target===viewer)closeStory()});
+  loadFeed();loadStories();
 
-  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const when = (value) => value ? new Date(value).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}) : 'A moment ago';
-  const initials = (name) => String(name || 'IM').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase() || 'IM';
-  const say = (message, error=false) => { if (statusBox) { statusBox.textContent=message; statusBox.style.color=error?'#c20b2c':'#650014'; } };
-
-  async function currentUser() {
-    const {data,error}=await sb.auth.getUser();
-    if(error) throw error;
-    return data?.user || null;
-  }
-  async function requireUser() {
-    const user=await currentUser();
-    if(!user) { say('Please log in to share, like, or comment.'); window.location.href='login.html'; return null; }
-    return user;
-  }
-  async function submitPost(event) {
-    event.preventDefault();
-    const content=String(new FormData(form).get('content')||'').trim();
-    if(!content) return say('Write a thought before sharing.',true);
-    const button=form.querySelector('button[type="submit"]');
-    if(button) button.disabled=true;
-    try {
-      const user=await requireUser(); if(!user) return;
-      const {error}=await sb.from('posts').insert({content,user_id:user.id});
-      if(error) throw error;
-      form.reset(); say('Your post is now in the community feed.');
-      await loadFeed();
-    } catch(error) { console.error('Post error:',error); say('Could not share your post. Please try again.',true); }
-    finally { if(button) button.disabled=false; }
-  }
-  async function loadFeed() {
-    feed.innerHTML='<p class="feed-empty">Loading community…</p>';
-    try {
-      const [{data:posts,error},{count,countError},{data:likes, error:likesError},{data:comments,error:commentsError},user]=await Promise.all([
-        sb.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(40),
-        sb.from('posts').select('*',{count:'exact',head:true}),
-        sb.from('post_likes').select('post_id,user_id'),
-        sb.from('comments').select('id,post_id,user_id,content,created_at').order('created_at',{ascending:true}).limit(500),
-        currentUser()
-      ]);
-      if(error) throw error;
-      if(countError) console.warn('Post count unavailable:',countError);
-      if(likesError) console.warn('Like totals unavailable:',likesError);
-      if(commentsError) console.warn('Comments unavailable:',commentsError);
-      if(counter) counter.textContent=Number(count||posts?.length||0).toLocaleString();
-      const ids=[...new Set([...(posts||[]).map(x=>x.user_id),...(comments||[]).map(x=>x.user_id)].filter(Boolean))];
-      let profiles=[];
-      if(ids.length) {
-        const profileResult=await sb.from('profiles').select('id,display_name').in('id',ids);
-        if(!profileResult.error) profiles=profileResult.data||[];
-      }
-      const names=new Map(profiles.map(p=>[p.id,p.display_name||'Community member']));
-      const likeRows=likesError?[]:(likes||[]);
-      const commentRows=commentsError?[]:(comments||[]);
-      if(!posts?.length) { feed.innerHTML='<div class="feed-empty">The community is waiting for its first note.<br>Share a kind thought and start the conversation.</div>'; return; }
-      feed.innerHTML=posts.map(post=>{
-        const name=names.get(post.user_id)||'Community member';
-        const postLikes=likeRows.filter(x=>x.post_id===post.id);
-        const liked=!!user&&postLikes.some(x=>x.user_id===user.id);
-        const postComments=commentRows.filter(x=>x.post_id===post.id);
-        return '<article class="feed-card" data-post="'+esc(post.id)+'">'+
-          '<header class="post-head"><span class="profile-avatar" aria-hidden="true">'+esc(initials(name))+'</span><div class="post-author"><strong>'+esc(name)+'</strong><small>IMAGL community · '+esc(when(post.created_at))+'</small></div></header>'+
-          '<p class="post-copy">'+esc(post.content)+'</p>'+
-          '<div class="post-actions"><button type="button" data-like="'+esc(post.id)+'" aria-pressed="'+liked+'">'+(liked?'♥':'♡')+' Like</button><button type="button" data-focus-comment="'+esc(post.id)+'">↩ Comment</button></div>'+
-          '<div class="like-count">'+postLikes.length.toLocaleString()+' '+(postLikes.length===1?'like':'likes')+'</div>'+
-          '<div class="comments" id="comments-'+esc(post.id)+'">'+postComments.map(c=>'<div class="comment-item"><strong>'+esc(names.get(c.user_id)||'Community member')+'</strong><p>'+esc(c.content)+'</p><time>'+esc(when(c.created_at))+'</time></div>').join('')+
-          '<form class="comment-form" data-comment-form="'+esc(post.id)+'"><label class="sr-only" for="comment-'+esc(post.id)+'">Write a comment</label><input id="comment-'+esc(post.id)+'" name="content" maxlength="1000" required placeholder="Add a thoughtful comment…"><button type="submit">SEND</button></form></div></article>';
-      }).join('');
-      feed.querySelectorAll('[data-like]').forEach(button=>button.addEventListener('click',()=>toggleLike(button.dataset.like)));
-      feed.querySelectorAll('[data-focus-comment]').forEach(button=>button.addEventListener('click',()=>document.querySelector('#comment-'+CSS.escape(button.dataset.focusComment))?.focus()));
-      feed.querySelectorAll('[data-comment-form]').forEach(commentForm=>commentForm.addEventListener('submit',postComment));
-    } catch(error) {
-      console.error('Feed error:',error);
-      feed.innerHTML='<div class="feed-empty">The community feed could not load just now. Please refresh in a moment.</div>';
-      if(counter) counter.textContent='—';
-    }
-  }
-  async function toggleLike(postId) {
-    try {
-      const user=await requireUser(); if(!user) return;
-      const {data,error}=await sb.from('post_likes').select('post_id').eq('post_id',postId).eq('user_id',user.id).maybeSingle();
-      if(error) throw error;
-      const result=data
-        ? await sb.from('post_likes').delete().eq('post_id',postId).eq('user_id',user.id)
-        : await sb.from('post_likes').insert({post_id:postId,user_id:user.id});
-      if(result.error) throw result.error;
-      await loadFeed();
-    } catch(error) { console.error('Like error:',error); say('Could not update your like. Please try again.',true); }
-  }
-  async function postComment(event) {
-    event.preventDefault();
-    const commentForm=event.currentTarget;
-    const postId=commentForm.dataset.commentForm;
-    const content=String(new FormData(commentForm).get('content')||'').trim();
-    if(!content) return;
-    const button=commentForm.querySelector('button'); if(button) button.disabled=true;
-    try {
-      const user=await requireUser(); if(!user) return;
-      const {error}=await sb.from('comments').insert({post_id:postId,user_id:user.id,content});
-      if(error) throw error;
-      await loadFeed();
-      document.querySelector('#comment-'+CSS.escape(postId))?.focus();
-    } catch(error) { console.error('Comment error:',error); say('Could not add your comment. Please try again.',true); }
-    finally { if(button) button.disabled=false; }
-  }
+  async function submitPost(event){event.preventDefault();const fd=new FormData(form),content=String(fd.get('content')||'').trim(),file=fd.get('post_image');if(!content&&!file?.size)return say(statusBox,'Write a thought or add a photo before sharing.',true);const button=form.querySelector('button[type=submit]');if(button)button.disabled=true;let uploaded=null;try{const user=await requireUser();if(!user)return;uploaded=await uploadImage(file,user.id,'post');const result=await sb.from('posts').insert({content:content||'Shared a photo with the community.',image_url:uploaded?.url||null,user_id:user.id});if(result.error)throw result.error;form.reset();say(statusBox,'Your post is now in the community feed.');await loadFeed()}catch(error){if(uploaded)await sb.storage.from('community-media').remove([uploaded.path]);console.error('Post error:',error);say(statusBox,error?.message||'Could not share your post. Please try again.',true)}finally{if(button)button.disabled=false}}
+  async function submitStory(event){event.preventDefault();const fd=new FormData(storyForm),file=fd.get('story_image'),status=storyForm.querySelector('[data-story-status]'),button=storyForm.querySelector('button[type=submit]');if(!file?.size)return say(status,'Choose a photo first.',true);button.disabled=true;let uploaded=null;try{const user=await requireUser();if(!user)return;uploaded=await uploadImage(file,user.id,'story');const {error}=await sb.from('community_stories').insert({user_id:user.id,image_url:uploaded.url,caption:String(fd.get('caption')||'').trim()});if(error)throw error;storyForm.reset();say(status,'Your story is live for 24 hours.');await loadStories()}catch(error){if(uploaded)await sb.storage.from('community-media').remove([uploaded.path]);console.error('Story upload error:',error);say(status,error?.message||'Could not share your story. Please try again.',true)}finally{button.disabled=false}}
+  async function loadStories(){if(!storyStrip)return;const {data:stories,error}=await sb.from('community_stories').select('id,user_id,image_url,caption,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(40);if(error){storyStrip.innerHTML='<p class="muted">Photo stories need the community media migration.</p>';return}if(!stories?.length){storyStrip.innerHTML='<p class="muted story-empty">No active stories yet. Share a photo moment.</p>';return}const names=await namesFor(stories.map(s=>s.user_id));storyStrip.innerHTML=stories.map(s=>{const p=names.get(s.user_id)||{},name=p.display_name||'Community member',img=safeImage(s.image_url);return '<button class="story-bubble" type="button" data-open-story="'+esc(s.id)+'" data-story-src="'+esc(img)+'" data-story-text="'+esc(s.caption)+'" data-story-name="'+esc(name)+'"><span class="story-ring"><img src="'+esc(img)+'" alt="" loading="lazy"></span><span>'+esc(name)+'</span></button>'}).join('');storyStrip.querySelectorAll('[data-open-story]').forEach(b=>b.addEventListener('click',()=>{viewer.querySelector('[data-story-image]').src=b.dataset.storySrc;viewer.querySelector('[data-story-caption]').textContent=b.dataset.storyText;viewer.querySelector('[data-story-author]').textContent=b.dataset.storyName;viewer.hidden=false;document.body.classList.add('story-open')}))}
+  async function loadFeed(){feed.innerHTML='<p class="feed-empty">Loading community…</p>';try{let result=await sb.from('posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(40);let mediaReady=!result.error;if(result.error)result=await sb.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(40);if(result.error)throw result.error;const posts=result.data||[];const [{count,countError},{data:likes,error:likeError},{data:comments,error:commentError},{data:follows,error:followError},user]=await Promise.all([sb.from('posts').select('*',{count:'exact',head:true}),sb.from('post_likes').select('post_id,user_id'),sb.from('comments').select('id,post_id,user_id,content,created_at').order('created_at',{ascending:true}).limit(500),sb.from('follows').select('follower_id,following_id'),currentUser()]);if(counter)counter.textContent=Number(countError?posts.length:count||0).toLocaleString();if(!posts.length){feed.innerHTML='<div class="feed-empty">The community is waiting for its first note.<br>Share a kind thought and start the conversation.</div>';return}const profileMap=await namesFor([...posts.map(p=>p.user_id),...(comments||[]).map(c=>c.user_id)]);const likeRows=likeError?[]:(likes||[]),commentRows=commentError?[]:(comments||[]),followRows=followError?[]:(follows||[]);feed.innerHTML=posts.map(post=>{const profile=profileMap.get(post.user_id)||{},name=profile.display_name||'Community member',avatar=profile.avatar_url?safeImage(profile.avatar_url):'',isOwn=!!user&&user.id===post.user_id,liked=!!user&&likeRows.some(x=>x.post_id===post.id&&x.user_id===user.id),followed=!!user&&followRows.some(x=>x.follower_id===user.id&&x.following_id===post.user_id),postLikes=likeRows.filter(x=>x.post_id===post.id).length,image=mediaReady?safeImage(post.image_url):'',postComments=commentRows.filter(x=>x.post_id===post.id);return '<article class="feed-card" data-post="'+esc(post.id)+'"><header class="post-head"><span class="profile-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':esc(initials(name)))+'</span><div class="post-author"><strong>'+esc(name)+'</strong><small>IMAGL community · '+esc(when(post.created_at))+'</small></div>'+(user&&!isOwn?'<button class="follow-button" type="button" data-follow="'+esc(post.user_id)+'" aria-pressed="'+followed+'">'+(followed?'FOLLOWING':'FOLLOW')+'</button>':'')+'</header><p class="post-copy">'+esc(post.content)+'</p>'+(image?'<img class="post-image" src="'+esc(image)+'" alt="Photo shared by '+esc(name)+'" loading="lazy">':'')+'<div class="post-actions"><button type="button" data-like="'+esc(post.id)+'" aria-pressed="'+liked+'">'+(liked?'♥':'♡')+' LIKE</button><button type="button" data-focus-comment="'+esc(post.id)+'">↩ COMMENT</button></div><div class="like-count">'+postLikes.toLocaleString()+' '+(postLikes===1?'like':'likes')+'</div><div class="comments" id="comments-'+esc(post.id)+'">'+postComments.map(c=>{const cp=profileMap.get(c.user_id)||{};return '<div class="comment-item"><strong>'+esc(cp.display_name||'Community member')+'</strong><p>'+esc(c.content)+'</p><time>'+esc(when(c.created_at))+'</time></div>'}).join('')+'<form class="comment-form" data-comment-form="'+esc(post.id)+'"><label class="sr-only" for="comment-'+esc(post.id)+'">Write a comment</label><input id="comment-'+esc(post.id)+'" name="content" maxlength="1000" required placeholder="Add a thoughtful comment…"><button type="submit">SEND</button></form></div></article>'}).join('');feed.querySelectorAll('[data-like]').forEach(b=>b.addEventListener('click',()=>toggleLike(b.dataset.like)));feed.querySelectorAll('[data-follow]').forEach(b=>b.addEventListener('click',()=>toggleFollow(b.dataset.follow)));feed.querySelectorAll('[data-focus-comment]').forEach(b=>b.addEventListener('click',()=>document.getElementById('comment-'+b.dataset.focusComment)?.focus()));feed.querySelectorAll('[data-comment-form]').forEach(f=>f.addEventListener('submit',postComment))}catch(error){console.error('Feed error:',error);feed.innerHTML='<div class="feed-empty">The community feed could not load just now. Please refresh in a moment.</div>';if(counter)counter.textContent='—'}}
+  async function toggleLike(postId){try{const user=await requireUser();if(!user)return;const {data,error}=await sb.from('post_likes').select('post_id').eq('post_id',postId).eq('user_id',user.id).maybeSingle();if(error)throw error;const result=data?await sb.from('post_likes').delete().eq('post_id',postId).eq('user_id',user.id):await sb.from('post_likes').insert({post_id:postId,user_id:user.id});if(result.error)throw result.error;await loadFeed()}catch(error){console.error('Like error:',error);say(statusBox,'Could not update your like. Please try again.',true)}}
+  async function toggleFollow(personId){try{const user=await requireUser();if(!user)return;if(user.id===personId)return;const {data,error}=await sb.from('follows').select('follower_id').eq('follower_id',user.id).eq('following_id',personId).maybeSingle();if(error)throw error;const result=data?await sb.from('follows').delete().eq('follower_id',user.id).eq('following_id',personId):await sb.from('follows').insert({follower_id:user.id,following_id:personId});if(result.error)throw result.error;await loadFeed()}catch(error){console.error('Follow error:',error);say(statusBox,'Could not update follow. Please try again.',true)}}
+  async function postComment(event){event.preventDefault();const f=event.currentTarget,postId=f.dataset.commentForm,content=String(new FormData(f).get('content')||'').trim(),button=f.querySelector('button[type=submit]');if(!content)return;button.disabled=true;try{const user=await requireUser();if(!user)return;const {error}=await sb.from('comments').insert({post_id:postId,user_id:user.id,content});if(error)throw error;await loadFeed();document.getElementById('comment-'+postId)?.focus()}catch(error){console.error('Comment error:',error);say(statusBox,'Could not add your comment. Please try again.',true)}finally{button.disabled=false}}
 });
