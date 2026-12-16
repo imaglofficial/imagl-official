@@ -23,6 +23,7 @@ do $$ begin
   if not exists (select 1 from pg_constraint where conrelid='public.posts'::regclass and contype='p') then alter table public.posts add constraint posts_pkey primary key(id); end if;
   if not exists (select 1 from pg_constraint where conrelid='public.stories'::regclass and contype='p') then alter table public.stories add constraint stories_pkey primary key(id); end if;
 end $$;
+create or replace function public.is_imagl_admin() returns boolean language sql stable security definer set search_path=public as $ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $;
 drop policy if exists stories_public_read on public.stories;
 create policy stories_public_read on public.stories for select using ((status='approved' and allow_publication=true) or auth.uid()=user_id or public.is_imagl_admin());
 
@@ -78,3 +79,7 @@ drop policy if exists community_media_update_self on storage.objects;
 create policy community_media_update_self on storage.objects for update to authenticated using (bucket_id = 'community-media' and (storage.foldername(name))[1] = auth.uid()::text) with check (bucket_id = 'community-media' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists community_media_delete_self on storage.objects;
 create policy community_media_delete_self on storage.objects for delete to authenticated using (bucket_id = 'community-media' and (storage.foldername(name))[1] = auth.uid()::text);
+
+grant select on public.follows, public.community_stories to anon, authenticated;
+grant insert, delete on public.follows to authenticated;
+grant insert, delete on public.community_stories to authenticated;
