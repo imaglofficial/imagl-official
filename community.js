@@ -1,228 +1,120 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const form = document.querySelector('[data-post-form]');
-    const feed = document.querySelector('[data-feed]');
-    const statusBox = document.querySelector('#status');
+  const form = document.querySelector('[data-post-form]');
+  const feed = document.querySelector('[data-feed]');
+  const statusBox = document.querySelector('#status');
+  const counter = document.querySelector('#community-total');
+  if (!feed) return;
+  if (!window.sb) {
+    feed.innerHTML = '<p class="feed-empty">Community is temporarily unavailable. Please try again soon.</p>';
+    if (counter) counter.textContent = '—';
+    return;
+  }
+  if (form) form.addEventListener('submit', submitPost);
+  loadFeed();
 
-    if (!window.sb) {
-        if (feed) feed.textContent = 'Community connection unavailable. Check config.js.';
-        return;
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const when = (value) => value ? new Date(value).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}) : 'A moment ago';
+  const initials = (name) => String(name || 'IM').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase() || 'IM';
+  const say = (message, error=false) => { if (statusBox) { statusBox.textContent=message; statusBox.style.color=error?'#c20b2c':'#650014'; } };
+
+  async function currentUser() {
+    const {data,error}=await sb.auth.getUser();
+    if(error) throw error;
+    return data?.user || null;
+  }
+  async function requireUser() {
+    const user=await currentUser();
+    if(!user) { say('Please log in to share, like, or comment.'); window.location.href='login.html'; return null; }
+    return user;
+  }
+  async function submitPost(event) {
+    event.preventDefault();
+    const content=String(new FormData(form).get('content')||'').trim();
+    if(!content) return say('Write a thought before sharing.',true);
+    const button=form.querySelector('button[type="submit"]');
+    if(button) button.disabled=true;
+    try {
+      const user=await requireUser(); if(!user) return;
+      const {error}=await sb.from('posts').insert({content,user_id:user.id});
+      if(error) throw error;
+      form.reset(); say('Your post is now in the community feed.');
+      await loadFeed();
+    } catch(error) { console.error('Post error:',error); say('Could not share your post. Please try again.',true); }
+    finally { if(button) button.disabled=false; }
+  }
+  async function loadFeed() {
+    feed.innerHTML='<p class="feed-empty">Loading community…</p>';
+    try {
+      const [{data:posts,error},{count,countError},{data:likes, error:likesError},{data:comments,error:commentsError},user]=await Promise.all([
+        sb.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(40),
+        sb.from('posts').select('*',{count:'exact',head:true}),
+        sb.from('post_likes').select('post_id,user_id'),
+        sb.from('comments').select('id,post_id,user_id,content,created_at').order('created_at',{ascending:true}).limit(500),
+        currentUser()
+      ]);
+      if(error) throw error;
+      if(countError) console.warn('Post count unavailable:',countError);
+      if(likesError) console.warn('Like totals unavailable:',likesError);
+      if(commentsError) console.warn('Comments unavailable:',commentsError);
+      if(counter) counter.textContent=Number(count||posts?.length||0).toLocaleString();
+      const ids=[...new Set([...(posts||[]).map(x=>x.user_id),...(comments||[]).map(x=>x.user_id)].filter(Boolean))];
+      let profiles=[];
+      if(ids.length) {
+        const profileResult=await sb.from('profiles').select('id,display_name').in('id',ids);
+        if(!profileResult.error) profiles=profileResult.data||[];
+      }
+      const names=new Map(profiles.map(p=>[p.id,p.display_name||'Community member']));
+      const likeRows=likesError?[]:(likes||[]);
+      const commentRows=commentsError?[]:(comments||[]);
+      if(!posts?.length) { feed.innerHTML='<div class="feed-empty">The community is waiting for its first note.<br>Share a kind thought and start the conversation.</div>'; return; }
+      feed.innerHTML=posts.map(post=>{
+        const name=names.get(post.user_id)||'Community member';
+        const postLikes=likeRows.filter(x=>x.post_id===post.id);
+        const liked=!!user&&postLikes.some(x=>x.user_id===user.id);
+        const postComments=commentRows.filter(x=>x.post_id===post.id);
+        return '<article class="feed-card" data-post="'+esc(post.id)+'">'+
+          '<header class="post-head"><span class="profile-avatar" aria-hidden="true">'+esc(initials(name))+'</span><div class="post-author"><strong>'+esc(name)+'</strong><small>IMAGL community · '+esc(when(post.created_at))+'</small></div></header>'+
+          '<p class="post-copy">'+esc(post.content)+'</p>'+
+          '<div class="post-actions"><button type="button" data-like="'+esc(post.id)+'" aria-pressed="'+liked+'">'+(liked?'♥':'♡')+' Like</button><button type="button" data-focus-comment="'+esc(post.id)+'">↩ Comment</button></div>'+
+          '<div class="like-count">'+postLikes.length.toLocaleString()+' '+(postLikes.length===1?'like':'likes')+'</div>'+
+          '<div class="comments" id="comments-'+esc(post.id)+'">'+postComments.map(c=>'<div class="comment-item"><strong>'+esc(names.get(c.user_id)||'Community member')+'</strong><p>'+esc(c.content)+'</p><time>'+esc(when(c.created_at))+'</time></div>').join('')+
+          '<form class="comment-form" data-comment-form="'+esc(post.id)+'"><label class="sr-only" for="comment-'+esc(post.id)+'">Write a comment</label><input id="comment-'+esc(post.id)+'" name="content" maxlength="1000" required placeholder="Add a thoughtful comment…"><button type="submit">SEND</button></form></div></article>';
+      }).join('');
+      feed.querySelectorAll('[data-like]').forEach(button=>button.addEventListener('click',()=>toggleLike(button.dataset.like)));
+      feed.querySelectorAll('[data-focus-comment]').forEach(button=>button.addEventListener('click',()=>document.querySelector('#comment-'+CSS.escape(button.dataset.focusComment))?.focus()));
+      feed.querySelectorAll('[data-comment-form]').forEach(commentForm=>commentForm.addEventListener('submit',postComment));
+    } catch(error) {
+      console.error('Feed error:',error);
+      feed.innerHTML='<div class="feed-empty">The community feed could not load just now. Please refresh in a moment.</div>';
+      if(counter) counter.textContent='—';
     }
-
-    if (form) {
-        form.addEventListener('submit', submitPost);
-    }
-
-    loadFeed();
-
-    async function getCurrentUser() {
-        const { data } = await sb.auth.getUser();
-        return data?.user || null;
-    }
-
-    async function submitPost(event) {
-        event.preventDefault();
-
-        const formData = new FormData(form);
-        const content = String(formData.get('content') || '').trim();
-        const authorName = String(formData.get('author_name') || '').trim();
-        const authorCountry = String(formData.get('author_country') || '').trim();
-
-        if (!content) {
-            say(statusBox, 'Please write something before posting.', true);
-            return;
-        }
-
-        const button = form.querySelector('button[type="submit"]');
-        if (button) button.disabled = true;
-
-        try {
-            const user = await getCurrentUser();
-
-            const post = {
-                content: content,
-                user_id: user ? user.id : null,
-                author_name: authorName || null,
-                author_country: authorCountry || null
-            };
-
-            const { error } = await sb.from('posts').insert(post);
-
-            if (error) throw error;
-
-            form.reset();
-            say(statusBox, 'Your post has been shared successfully!');
-            await loadFeed();
-
-        } catch (error) {
-            console.error('Post error:', error);
-            say(statusBox, 'Post failed: ' + error.message, true);
-        } finally {
-            if (button) button.disabled = false;
-        }
-    }
-
-    async function loadFeed() {
-        if (!feed) return;
-
-        feed.textContent = 'Loading community...';
-
-        const { data, error } = await sb
-            .from('posts')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(40);
-
-        if (error) {
-            console.error('Feed error:', error);
-            feed.textContent = 'Community feed unavailable: ' + error.message;
-            return;
-        }
-
-        await updatePostCounter();
-
-        if (!data || data.length === 0) {
-            feed.innerHTML = '<p>Be the first to post in the IMAGL Community!</p>';
-            return;
-        }
-
-        feed.innerHTML = data.map(post => {
-            const name = post.author_name || 'Anonymous';
-            const country = post.author_country || '';
-            const location = country ? ' · ' + esc(country) : '';
-
-            return `
-                <article class="feed-card">
-                    <h3>${esc(name)}</h3>
-                    <small class="muted">${location ? location.substring(3) : 'Community Member'}</small>
-                    <p>${esc(post.content)}</p>
-                    <small class="muted">
-                        ${post.created_at ? new Date(post.created_at).toLocaleString() : ''}
-                    </small>
-
-                    <div class="actions">
-                        <button type="button" data-like="${post.id}">♡ Like</button>
-                        <button type="button" data-comment="${post.id}">Comment</button>
-                    </div>
-
-                    <div id="comments-${post.id}">Loading comments...</div>
-                </article>
-            `;
-        }).join('');
-
-        feed.querySelectorAll('[data-like]').forEach(button => {
-            button.addEventListener('click', () => likePost(button.dataset.like));
-        });
-
-        feed.querySelectorAll('[data-comment]').forEach(button => {
-            button.addEventListener('click', () => addComment(button.dataset.comment));
-        });
-
-        for (const post of data) {
-            await loadComments(post.id);
-        }
-    }
-
-    async function updatePostCounter() {
-        const counter = document.querySelector('#community-total');
-        if (!counter) return;
-
-        const { count, error } = await sb
-            .from('posts')
-            .select('*', { count: 'exact', head: true });
-
-        if (error) {
-            console.error('Counter error:', error);
-            counter.textContent = '—';
-            return;
-        }
-
-        counter.textContent = Number(count || 0).toLocaleString();
-    }
-
-    async function loadComments(postId) {
-        const box = document.querySelector('#comments-' + postId);
-        if (!box) return;
-
-        const { data, error } = await sb
-            .from('comments')
-            .select('*')
-            .eq('post_id', postId)
-            .order('created_at', { ascending: true });
-
-        if (error) {
-            console.error('Comments error:', error);
-            box.textContent = 'Comments unavailable.';
-            return;
-        }
-
-        if (!data || data.length === 0) {
-            box.innerHTML = '<p class="muted">No comments yet.</p>';
-            return;
-        }
-
-        box.innerHTML = data.map(comment => `
-            <div class="comment-item">
-                <strong>${esc(comment.author_name || 'Anonymous')}</strong>
-                <small class="muted">
-                    ${comment.author_country ? ' · ' + esc(comment.author_country) : ''}
-                </small>
-                <p>${esc(comment.content)}</p>
-                <small class="muted">
-                    ${comment.created_at ? new Date(comment.created_at).toLocaleString() : ''}
-                </small>
-            </div>
-        `).join('');
-    }
-
-    async function likePost(postId) {
-        const user = await getCurrentUser();
-
-        if (!user) {
-            alert('Please login to like a post.');
-            return;
-        }
-
-        const { error } = await sb
-            .from('post_likes')
-            .upsert({
-                post_id: postId,
-                user_id: user.id
-            }, {
-                onConflict: 'post_id,user_id'
-            });
-
-        if (error) {
-            alert('Like failed: ' + error.message);
-        } else {
-            alert('Liked successfully!');
-        }
-    }
-
-    async function addComment(postId) {
-        const content = prompt('Write your comment:');
-        if (!content || !content.trim()) return;
-
-        const authorName = prompt('Your name (optional):') || '';
-        const authorCountry = prompt('Your country (optional):') || '';
-
-        const user = await getCurrentUser();
-
-        const comment = {
-            post_id: postId,
-            user_id: user ? user.id : null,
-            content: content.trim(),
-            author_name: authorName.trim() || null,
-            author_country: authorCountry.trim() || null
-        };
-
-        const { error } = await sb.from('comments').insert(comment);
-
-        if (error) {
-            alert('Comment failed: ' + error.message);
-            return;
-        }
-
-        alert('Comment added successfully!');
-        await loadComments(postId);
-    }
+  }
+  async function toggleLike(postId) {
+    try {
+      const user=await requireUser(); if(!user) return;
+      const {data,error}=await sb.from('post_likes').select('post_id').eq('post_id',postId).eq('user_id',user.id).maybeSingle();
+      if(error) throw error;
+      const result=data
+        ? await sb.from('post_likes').delete().eq('post_id',postId).eq('user_id',user.id)
+        : await sb.from('post_likes').insert({post_id:postId,user_id:user.id});
+      if(result.error) throw result.error;
+      await loadFeed();
+    } catch(error) { console.error('Like error:',error); say('Could not update your like. Please try again.',true); }
+  }
+  async function postComment(event) {
+    event.preventDefault();
+    const commentForm=event.currentTarget;
+    const postId=commentForm.dataset.commentForm;
+    const content=String(new FormData(commentForm).get('content')||'').trim();
+    if(!content) return;
+    const button=commentForm.querySelector('button'); if(button) button.disabled=true;
+    try {
+      const user=await requireUser(); if(!user) return;
+      const {error}=await sb.from('comments').insert({post_id:postId,user_id:user.id,content});
+      if(error) throw error;
+      await loadFeed();
+      document.querySelector('#comment-'+CSS.escape(postId))?.focus();
+    } catch(error) { console.error('Comment error:',error); say('Could not add your comment. Please try again.',true); }
+    finally { if(button) button.disabled=false; }
+  }
 });
