@@ -2,7 +2,7 @@ const config = window.IMAGL_CONFIG || {};
 const isConfigured = config.SUPABASE_URL && config.SUPABASE_ANON_KEY &&
   !config.SUPABASE_URL.includes("PASTE_") && !config.SUPABASE_ANON_KEY.includes("PASTE_");
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const year = document.getElementById("year");\nif (year) year.textContent = new Date().getFullYear();
 
 function showStatus(element, message, error = false) {
   element.textContent = message;
@@ -30,7 +30,7 @@ async function supabaseRequest(table, method, body, query = "") {
 const storyForm = document.getElementById("story-form");
 storyForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const status = document.getElementById("story-status");
+  const status = document.getElementById("story-status");\n  if (!storyForm || !status) return;
   if (!isConfigured) {
     showStatus(status, "Website design is ready, but database connection is not set up yet. Add your Supabase URL and anon key in config.js.", true);
     return;
@@ -73,7 +73,7 @@ if (postForm) postForm.addEventListener("submit", async (event) => {
 
 async function loadPosts() {
   const feed = document.getElementById("community-feed");
-  if (!isConfigured) return;
+  if (!isConfigured || !feed) return;
   try {
     const posts = await supabaseRequest("posts", "GET", null, "?select=content,created_at&order=created_at.desc&limit=30");
     feed.innerHTML = "";
