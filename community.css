@@ -63,3 +63,5 @@
 .founder-about-portrait figcaption{position:absolute;right:8px;bottom:8px;left:8px;display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:rgba(67,0,13,.92);color:#fff;font:600 13px Oswald,Impact,sans-serif;letter-spacing:1px}
 .founder-about-portrait figcaption span{color:#ffc4ce;font:600 8px Inter,Arial,sans-serif;letter-spacing:1.2px}
 @media(max-width:760px){.founder-about-portrait{width:min(100%,340px);height:410px;margin-inline:auto}}
+
+.founder-about-ceo-art img{padding:0;object-fit:contain;background:transparent}
