@@ -1,7 +1,8 @@
 -- IMAGL OFFICIAL Digital Community schema. Run in Supabase SQL Editor.
 create extension if not exists pgcrypto;
 
-create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, display_name text, bio text default '', avatar_url text, created_at timestamptz default now());
+create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, display_name text, bio text default '', avatar_url text, role text not null default 'user', created_at timestamptz default now());
+alter table public.profiles add column if not exists role text not null default 'user';
 create table if not exists public.stories (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null, title text not null, body text not null, name text, category text default 'General', display_name text, is_anonymous boolean default false, contact_email text, youtube_permission boolean default false, allow_publication boolean default false, status text not null default 'pending' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
 create table if not exists public.posts (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, content text not null check(length(content) between 1 and 1000), status text not null default 'approved' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
 create table if not exists public.post_likes (post_id uuid references public.posts(id) on delete cascade, user_id uuid references auth.users(id) on delete cascade, created_at timestamptz default now(), primary key(post_id,user_id));
@@ -30,7 +31,7 @@ do $$ begin
   if not exists (select 1 from pg_constraint where conrelid='public.posts'::regclass and contype='p') then alter table public.posts add constraint posts_pkey primary key(id); end if;
 end $$;
 
-create or replace function public.is_imagl_admin() returns boolean language sql stable security definer set search_path=public as $$ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $$;
+create or replace function public.is_imagl_admin() returns boolean language sql stable set search_path=public as $ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $;
 
 -- Create a profile automatically after signup.
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into public.profiles(id,display_name) values(new.id,coalesce(new.raw_user_meta_data->>'display_name','')); return new; end; $$;
@@ -65,7 +66,6 @@ drop policy if exists questions_admin_read on public.questions; create policy qu
 
 -- NOTE: never expose service_role key. Set admin role only from a trusted server / Supabase dashboard Auth user app_metadata, not from a public form.
 
-
 -- IMAGL social-media upgrade for existing installations.
 -- Safe to run more than once in Supabase SQL Editor.
 alter table public.posts add column if not exists image_url text;
@@ -91,6 +91,7 @@ do $$ begin
   if not exists (select 1 from pg_constraint where conrelid='public.posts'::regclass and contype='p') then alter table public.posts add constraint posts_pkey primary key(id); end if;
   if not exists (select 1 from pg_constraint where conrelid='public.stories'::regclass and contype='p') then alter table public.stories add constraint stories_pkey primary key(id); end if;
 end $$;
+create or replace function public.is_imagl_admin() returns boolean language sql stable set search_path=public as $ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $;
 drop policy if exists stories_public_read on public.stories;
 create policy stories_public_read on public.stories for select using ((status='approved' and allow_publication=true) or auth.uid()=user_id or public.is_imagl_admin());
 
@@ -150,3 +151,47 @@ create policy community_media_delete_self on storage.objects for delete to authe
 revoke all on public.follows, public.community_stories from anon, authenticated;
 grant select on public.follows, public.community_stories to anon, authenticated;
 grant insert, delete on public.follows, public.community_stories to authenticated;
+
+
+-- Client-facing security hardening. Public may read, but only signed-in owners may post/follow/upload stories.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.is_imagl_admin() from public, anon, authenticated;
+grant execute on function public.is_imagl_admin() to anon, authenticated;
+do $$ begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    execute 'revoke execute on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end $$;
+
+drop policy if exists "Allow public to submit posts" on public.posts;
+drop policy if exists imagl_guest_posts_insert_v1 on public.posts;
+drop policy if exists posts_insert on public.posts;
+drop policy if exists "Signed-in users create own posts" on public.posts;
+create policy "Signed-in users create own posts" on public.posts
+for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "Users delete own posts" on public.posts;
+create policy "Users delete own posts" on public.posts
+for delete to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists profiles_update_self on public.profiles;
+drop policy if exists "Users update own profile" on public.profiles;
+create policy "Users update own profile" on public.profiles
+for update to authenticated using ((select auth.uid()) = id)
+with check ((select auth.uid()) = id and role = 'user');
+
+drop policy if exists follows_insert_self on public.follows;
+create policy follows_insert_self on public.follows
+for insert to authenticated with check ((select auth.uid()) = follower_id and follower_id <> following_id);
+drop policy if exists follows_delete_self on public.follows;
+create policy follows_delete_self on public.follows
+for delete to authenticated using ((select auth.uid()) = follower_id);
+
+drop policy if exists community_stories_read_active on public.community_stories;
+create policy community_stories_read_active on public.community_stories
+for select using (expires_at > now() or (select auth.uid()) = user_id);
+drop policy if exists community_stories_insert_self on public.community_stories;
+create policy community_stories_insert_self on public.community_stories
+for insert to authenticated with check ((select auth.uid()) = user_id and expires_at > now() and expires_at <= now() + interval '25 hours');
+drop policy if exists community_stories_delete_self on public.community_stories;
+create policy community_stories_delete_self on public.community_stories
+for delete to authenticated using ((select auth.uid()) = user_id);
