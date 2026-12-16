@@ -1,8 +1,8 @@
 -- IMAGL social-media upgrade for existing installations.
 -- Safe to run more than once in Supabase SQL Editor.
-alter table public.posts add column if not exists image_url text;
+alter table public.posts add column if not exists image_url text;\nalter table public.stories add column if not exists voice_path text;\ndrop policy if exists stories_public_read on public.stories;\ncreate policy stories_public_read on public.stories for select using ((status='approved' and allow_publication=true) or auth.uid()=user_id or public.is_imagl_admin());
 
-create table if not exists public.follows (
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\nvalues ('voice-stories', 'voice-stories', false, 25165824, array['audio/webm','audio/mp4','audio/mpeg'])\non conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;\n\ndrop policy if exists voice_upload_self on storage.objects;\ncreate policy voice_upload_self on storage.objects for insert to authenticated with check (bucket_id = 'voice-stories' and (storage.foldername(name))[1] = auth.uid()::text);\ndrop policy if exists voice_read_owner_admin on storage.objects;\ncreate policy voice_read_owner_admin on storage.objects for select to authenticated using (bucket_id = 'voice-stories' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_imagl_admin()));\n\ncreate table if not exists public.follows (
   follower_id uuid not null references public.profiles(id) on delete cascade,
   following_id uuid not null references public.profiles(id) on delete cascade,
   created_at timestamptz not null default now(),
