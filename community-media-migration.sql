@@ -127,3 +127,31 @@ for insert to authenticated with check ((select auth.uid()) = user_id and expire
 drop policy if exists community_stories_delete_self on public.community_stories;
 create policy community_stories_delete_self on public.community_stories
 for delete to authenticated using ((select auth.uid()) = user_id);
+
+
+-- Reaction and comment permissions: public reads, signed-in owner writes.
+revoke all on public.posts, public.comments, public.profiles, public.reports, public.stories, public.post_likes from anon;
+grant select on public.posts, public.comments, public.profiles, public.stories, public.post_likes to anon;
+grant insert on public.stories to anon;
+
+drop policy if exists comments_guest_insert on public.comments;
+drop policy if exists comments_insert_self on public.comments;
+create policy comments_insert_self on public.comments
+for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists comments_delete_self_or_admin on public.comments;
+create policy comments_delete_self_or_admin on public.comments
+for delete to authenticated using ((select auth.uid()) = user_id or public.is_imagl_admin());
+revoke update on public.comments from authenticated;
+
+drop policy if exists post_likes_insert on public.post_likes;
+create policy post_likes_insert on public.post_likes
+for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists post_likes_read on public.post_likes;
+create policy post_likes_read on public.post_likes
+for select to anon, authenticated using (true);
+drop policy if exists post_likes_update on public.post_likes;
+drop policy if exists post_likes_delete_self on public.post_likes;
+create policy post_likes_delete_self on public.post_likes
+for delete to authenticated using ((select auth.uid()) = user_id);
+revoke update on public.post_likes from anon, authenticated;
+grant insert, delete on public.post_likes to authenticated;
