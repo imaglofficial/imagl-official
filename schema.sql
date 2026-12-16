@@ -3,7 +3,6 @@ create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, display_name text, bio text default '', avatar_url text, role text not null default 'user', created_at timestamptz default now());
 alter table public.profiles add column if not exists role text not null default 'user';
-alter table public.profiles add column if not exists role text not null default 'user';
 create table if not exists public.stories (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null, title text not null, body text not null, name text, category text default 'General', display_name text, is_anonymous boolean default false, contact_email text, youtube_permission boolean default false, allow_publication boolean default false, status text not null default 'pending' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
 create table if not exists public.posts (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, content text not null check(length(content) between 1 and 1000), status text not null default 'approved' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
 create table if not exists public.post_likes (post_id uuid references public.posts(id) on delete cascade, user_id uuid references auth.users(id) on delete cascade, created_at timestamptz default now(), primary key(post_id,user_id));
@@ -69,6 +68,7 @@ drop policy if exists questions_admin_read on public.questions; create policy qu
 
 -- IMAGL social-media upgrade for existing installations.
 -- Safe to run more than once in Supabase SQL Editor.
+alter table public.profiles add column if not exists role text not null default 'user';
 alter table public.posts add column if not exists image_url text;
 alter table public.posts add column if not exists id uuid default gen_random_uuid();
 alter table public.posts add column if not exists user_id uuid references auth.users(id) on delete cascade;
