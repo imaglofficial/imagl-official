@@ -57,3 +57,9 @@
 .founder-about-signoff strong{color:#fff;font:600 18px Oswald,Impact,sans-serif;letter-spacing:1px}
 .founder-about-signoff span{color:#ffb9c5;font-size:9px;font-weight:700;letter-spacing:1.4px}
 @media(max-width:760px){.founder-about{grid-template-columns:1fr;gap:20px}.founder-about-heading h3{margin-top:10px}}
+
+.founder-about-portrait{position:relative;overflow:hidden;width:min(100%,300px);height:390px;margin:0 0 25px;border:1px solid rgba(255,255,255,.38);background:radial-gradient(ellipse at 50% 4%,rgba(255,182,194,.2),transparent 54%),linear-gradient(145deg,#fff8f5,#e9d8d9);box-shadow:0 16px 42px rgba(20,0,5,.32)}
+.founder-about-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center center;padding:8px 8px 0}
+.founder-about-portrait figcaption{position:absolute;right:8px;bottom:8px;left:8px;display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:rgba(67,0,13,.92);color:#fff;font:600 13px Oswald,Impact,sans-serif;letter-spacing:1px}
+.founder-about-portrait figcaption span{color:#ffc4ce;font:600 8px Inter,Arial,sans-serif;letter-spacing:1.2px}
+@media(max-width:760px){.founder-about-portrait{width:min(100%,340px);height:410px;margin-inline:auto}}
