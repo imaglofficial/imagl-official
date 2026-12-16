@@ -180,3 +180,7 @@ footer,.site-footer{background:var(--red-dark);color:#fff}
 .admin-feature{height:auto;min-height:0;aspect-ratio:1536/850}
 .admin-feature-art{object-fit:contain}
 @media(max-width:760px){.admin-feature{height:auto;min-height:0;aspect-ratio:auto}.admin-feature-art{object-fit:contain}}
+
+/* Home community card intro copy */
+.community .panel > p:first-child{max-width:50ch;margin:0 0 24px;padding-left:17px;border-left:3px solid rgba(194,11,44,.68);color:#6d4a51;font:500 clamp(15px,1.25vw,17px)/1.8 Inter,Arial,sans-serif;letter-spacing:.005em}
+@media(max-width:640px){.community .panel > p:first-child{margin-bottom:22px;padding-left:14px;font-size:15px;line-height:1.8}}
