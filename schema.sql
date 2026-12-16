@@ -64,3 +64,55 @@ drop policy if exists questions_insert_self on public.questions; create policy q
 drop policy if exists questions_admin_read on public.questions; create policy questions_admin_read on public.questions for select using(public.is_imagl_admin());
 
 -- NOTE: never expose service_role key. Set admin role only from a trusted server / Supabase dashboard Auth user app_metadata, not from a public form.
+
+
+-- IMAGL social-media upgrade for existing installations.
+-- Safe to run more than once in Supabase SQL Editor.
+alter table public.posts add column if not exists image_url text;
+
+create table if not exists public.follows (
+  follower_id uuid not null references public.profiles(id) on delete cascade,
+  following_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (follower_id, following_id),
+  constraint follows_not_self check (follower_id <> following_id)
+);
+create index if not exists follows_following_idx on public.follows(following_id);
+
+create table if not exists public.community_stories (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  image_url text not null,
+  caption text not null default '' check (length(caption) <= 300),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours')
+);
+create index if not exists community_stories_expiry_idx on public.community_stories(expires_at desc);
+
+alter table public.follows enable row level security;
+alter table public.community_stories enable row level security;
+drop policy if exists follows_public_read on public.follows;
+create policy follows_public_read on public.follows for select using (true);
+drop policy if exists follows_insert_self on public.follows;
+create policy follows_insert_self on public.follows for insert to authenticated with check (auth.uid() = follower_id and follower_id <> following_id);
+drop policy if exists follows_delete_self on public.follows;
+create policy follows_delete_self on public.follows for delete to authenticated using (auth.uid() = follower_id);
+drop policy if exists community_stories_read_active on public.community_stories;
+create policy community_stories_read_active on public.community_stories for select using (expires_at > now() or auth.uid() = user_id);
+drop policy if exists community_stories_insert_self on public.community_stories;
+create policy community_stories_insert_self on public.community_stories for insert to authenticated with check (auth.uid() = user_id and expires_at <= now() + interval '25 hours');
+drop policy if exists community_stories_delete_self on public.community_stories;
+create policy community_stories_delete_self on public.community_stories for delete to authenticated using (auth.uid() = user_id);
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('community-media', 'community-media', true, 8388608, array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists community_media_public_read on storage.objects;
+create policy community_media_public_read on storage.objects for select using (bucket_id = 'community-media');
+drop policy if exists community_media_upload_self on storage.objects;
+create policy community_media_upload_self on storage.objects for insert to authenticated with check (bucket_id = 'community-media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists community_media_update_self on storage.objects;
+create policy community_media_update_self on storage.objects for update to authenticated using (bucket_id = 'community-media' and (storage.foldername(name))[1] = auth.uid()::text) with check (bucket_id = 'community-media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists community_media_delete_self on storage.objects;
+create policy community_media_delete_self on storage.objects for delete to authenticated using (bucket_id = 'community-media' and (storage.foldername(name))[1] = auth.uid()::text);
