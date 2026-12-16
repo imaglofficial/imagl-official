@@ -75,11 +75,16 @@ alter table public.posts add column if not exists status text not null default '
 alter table public.posts add column if not exists created_at timestamptz not null default now();
 alter table public.stories add column if not exists id uuid default gen_random_uuid();
 alter table public.stories add column if not exists user_id uuid references auth.users(id) on delete set null;
+alter table public.stories add column if not exists title text;
+alter table public.stories add column if not exists body text;
+alter table public.stories add column if not exists name text;
+alter table public.stories add column if not exists contact_email text;
 alter table public.stories add column if not exists category text default 'General';
 alter table public.stories add column if not exists display_name text;
 alter table public.stories add column if not exists is_anonymous boolean default false;
 alter table public.stories add column if not exists youtube_permission boolean default false;
 alter table public.stories add column if not exists allow_publication boolean not null default false;
+alter table public.stories add column if not exists status text not null default 'pending';
 alter table public.stories add column if not exists voice_path text;
 alter table public.stories add column if not exists created_at timestamptz not null default now();
 do $$ begin
