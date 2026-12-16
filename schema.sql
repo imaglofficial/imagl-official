@@ -3,6 +3,7 @@ create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, display_name text, bio text default '', avatar_url text, role text not null default 'user', created_at timestamptz default now());
 alter table public.profiles add column if not exists role text not null default 'user';
+alter table public.profiles add column if not exists role text not null default 'user';
 create table if not exists public.stories (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null, title text not null, body text not null, name text, category text default 'General', display_name text, is_anonymous boolean default false, contact_email text, youtube_permission boolean default false, allow_publication boolean default false, status text not null default 'pending' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
 create table if not exists public.posts (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, content text not null check(length(content) between 1 and 1000), status text not null default 'approved' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
 create table if not exists public.post_likes (post_id uuid references public.posts(id) on delete cascade, user_id uuid references auth.users(id) on delete cascade, created_at timestamptz default now(), primary key(post_id,user_id));
@@ -195,3 +196,31 @@ for insert to authenticated with check ((select auth.uid()) = user_id and expire
 drop policy if exists community_stories_delete_self on public.community_stories;
 create policy community_stories_delete_self on public.community_stories
 for delete to authenticated using ((select auth.uid()) = user_id);
+
+
+-- Reaction and comment permissions: public reads, signed-in owner writes.
+revoke all on public.posts, public.comments, public.profiles, public.reports, public.stories, public.post_likes from anon;
+grant select on public.posts, public.comments, public.profiles, public.stories, public.post_likes to anon;
+grant insert on public.stories to anon;
+
+drop policy if exists comments_guest_insert on public.comments;
+drop policy if exists comments_insert_self on public.comments;
+create policy comments_insert_self on public.comments
+for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists comments_delete_self_or_admin on public.comments;
+create policy comments_delete_self_or_admin on public.comments
+for delete to authenticated using ((select auth.uid()) = user_id or public.is_imagl_admin());
+revoke update on public.comments from authenticated;
+
+drop policy if exists post_likes_insert on public.post_likes;
+create policy post_likes_insert on public.post_likes
+for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists post_likes_read on public.post_likes;
+create policy post_likes_read on public.post_likes
+for select to anon, authenticated using (true);
+drop policy if exists post_likes_update on public.post_likes;
+drop policy if exists post_likes_delete_self on public.post_likes;
+create policy post_likes_delete_self on public.post_likes
+for delete to authenticated using ((select auth.uid()) = user_id);
+revoke update on public.post_likes from anon, authenticated;
+grant insert, delete on public.post_likes to authenticated;
