@@ -159,3 +159,19 @@ button:hover,.button:hover,.header-cta:hover{background:var(--red-deep);border-c
 .success,.status-success{color:var(--red-deep)}
 footer,.site-footer{background:var(--red-dark);color:#fff}
 /* Keep the signature dark/white contrast and velvet-red accents on every page. */
+
+/* Community administrator artwork on the home page */
+.admin-feature{position:relative;isolation:isolate;overflow:hidden;min-height:420px;height:clamp(420px,48vw,590px);margin-top:42px;border:1px solid rgba(255,255,255,.34);background:#650014;box-shadow:0 24px 65px rgba(24,0,5,.34)}
+.admin-feature-art{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.admin-feature:after{position:absolute;inset:0;z-index:-1;content:"";pointer-events:none;background:linear-gradient(90deg,rgba(67,0,13,.48) 0%,rgba(67,0,13,.25) 42%,transparent 70%)}
+.admin-feature-copy{position:absolute;top:50%;left:clamp(24px,5vw,70px);width:min(46%,500px);transform:translateY(-50%);color:#fff}
+.admin-feature-kicker{margin:0 0 18px;color:#ffd6de;font-size:10px;font-weight:800;letter-spacing:2.2px}
+.admin-feature-copy h3{margin:0 0 22px;color:#fff;font:700 clamp(38px,6vw,72px)/.95 Oswald,Impact,sans-serif;letter-spacing:-.8px}
+.admin-feature-copy h3 span{color:#ffe1e6}
+.admin-feature-copy>p:not(.admin-feature-kicker){max-width:460px;margin:0;color:#ffe8ec;font-size:clamp(13px,1.4vw,16px);line-height:1.85}
+.admin-feature-location{display:inline-flex;flex-direction:column;gap:5px;margin-top:26px;padding:11px 15px;border-left:2px solid #ffc4ce;background:rgba(67,0,13,.5)}
+.admin-feature-location span{color:#ffc4ce;font-size:8px;font-weight:800;letter-spacing:2px}
+.admin-feature-location strong{color:#fff;font:600 13px Oswald,Impact,sans-serif;letter-spacing:1.4px}
+.admin-feature-stamp{position:absolute;right:22px;bottom:18px;color:#fff;font:700 12px Oswald,Impact,sans-serif;letter-spacing:1.6px;text-align:right;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.admin-feature-stamp span{display:block;color:#ffe1e6;font:700 7px Inter,sans-serif;letter-spacing:2px}
+@media(max-width:760px){.admin-feature{height:auto;min-height:0;margin-top:28px}.admin-feature-art{position:relative;inset:auto;z-index:0;width:100%;height:auto;aspect-ratio:1.8/1;object-fit:cover}.admin-feature:after{inset:0 0 auto;height:34%;z-index:1;background:linear-gradient(180deg,rgba(67,0,13,.35),transparent)}.admin-feature-copy{position:relative;top:auto;left:auto;z-index:2;width:auto;max-width:none;padding:25px 22px 28px;transform:none;background:linear-gradient(135deg,#650014,#43000d)}.admin-feature-kicker{font-size:9px}.admin-feature-copy h3{font-size:clamp(38px,12vw,56px)}.admin-feature-copy>p:not(.admin-feature-kicker){font-size:13px}.admin-feature-location{margin-top:19px}.admin-feature-stamp{top:14px;right:14px;bottom:auto;z-index:2;font-size:10px}}
