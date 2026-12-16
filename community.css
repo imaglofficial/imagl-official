@@ -83,3 +83,11 @@
 .youtube-panel{text-align:center}
 .youtube-panel .button{margin:10px auto}
 @media(max-width:640px){.tool-page{padding:38px 0 58px}.tool-page>h1{font-size:clamp(40px,12vw,56px)}.tool-page>.panel{margin-top:24px}}
+
+
+.tool-page .voice-field>strong{display:block;margin-bottom:11px;color:var(--im-deep);font:600 13px Oswald,Impact,sans-serif}
+.tool-page .voice-field button{margin:4px 8px 4px 0;padding:10px 13px;border:1px solid var(--im-red);border-radius:8px;background:var(--im-red);color:#fff;font:700 10px Inter,Arial,sans-serif;letter-spacing:.45px;cursor:pointer}
+.tool-page .voice-field button[data-record-stop]{background:#fff;color:var(--im-deep)}
+.tool-page .voice-field button:disabled{opacity:.55;cursor:not-allowed}
+.tool-page .voice-field audio{display:block;width:min(100%,420px);margin:12px 0}
+.tool-page .voice-field [data-voice-status]{display:block;margin-top:9px;color:var(--im-muted);font-size:11px;line-height:1.6}
