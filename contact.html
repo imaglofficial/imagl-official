@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#97001d">
+  <meta name="description" content="Share a suggestion or message with IMAGL through our guided listening assistant."><title>CONTACT IMAGL | IMAGL MITRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="community.css"><link rel="stylesheet" href="contact.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="client.js"></script><script src="common.js"></script><script src="contact.js" defer></script>
+</head>
+<body>
+  <nav class="top-links"><a href="index.html">IMAGL HOME</a><a href="stories.html">Stories</a><a href="community.html">Community</a><a href="login.html">Sign in</a></nav>
+  <main class="page-wrap tool-page contact-wrap">
+    <p class="section-kicker">WE’RE HERE TO LISTEN</p><h1>CONTACT IMAGL</h1>
+    <p class="contact-lead">Have an idea, suggestion, question, or kind note? Tell <strong>IMAGL Mitra</strong>. Your message will be saved privately for the IMAGL team to review.</p>
+    <section class="contact-panel" aria-labelledby="mitra-title">
+      <header class="contact-header"><span class="mitra-avatar" aria-hidden="true">IM</span><div><p class="contact-eyebrow">IMAGL LISTENING ASSISTANT</p><h2 id="mitra-title">IMAGL Mitra</h2><span class="mitra-online"><i></i> Ready to listen</span></div></header>
+      <div class="chat-log" data-chat-log aria-live="polite" aria-relevant="additions text" role="log"></div>
+      <form class="chat-form" data-chat-form novalidate>
+        <div class="chat-step" data-chat-step="topic">
+          <p class="chat-question">What would you like to share?</p>
+          <div class="chat-topic-list">
+            <button type="button" class="chat-choice" data-topic="Suggestion">A suggestion</button>
+            <button type="button" class="chat-choice" data-topic="Question">A question</button>
+            <button type="button" class="chat-choice" data-topic="Feedback">Website feedback</button>
+            <button type="button" class="chat-choice" data-topic="Other">Something else</button>
+          </div>
+        </div>
+        <div class="chat-step" data-chat-step="details" hidden>
+          <label class="field">Your name <span>(optional)</span><input name="name" maxlength="80" autocomplete="name" placeholder="What should we call you?"></label>
+          <label class="field">Email for a reply <span>(optional)</span><input name="email" type="email" maxlength="160" autocomplete="email" placeholder="you@example.com"></label>
+          <button type="button" class="button button-red" data-chat-continue>CONTINUE</button>
+        </div>
+        <div class="chat-step" data-chat-step="message" hidden>
+          <label class="field">Your message<textarea name="details" rows="5" maxlength="3000" minlength="10" required placeholder="Write your suggestion or message…"></textarea></label>
+          <p class="chat-privacy-note">Please don’t include passwords, payment details, or private health information.</p>
+          <label class="chat-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="button button-red" type="submit">SEND TO IMAGL <span>→</span></button>
+        </div>
+        <div class="chat-step" data-chat-step="done" hidden><p class="chat-done">Thank you for sharing. Your message has been saved for the IMAGL team.</p><button type="button" class="auth-text-button" data-chat-restart>Start another message</button></div>
+        <p class="chat-status" data-chat-status role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <p class="contact-footnote">IMAGL Mitra is a guided contact assistant. Messages are stored securely so the team can review them later.</p>
+  </main>
+  <footer class="legal-footer"><a href="index.html">IMAGL OFFICIAL</a><nav aria-label="Legal and help"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="cookie-preferences.html">Cookie preferences</a><a href="sitemap.html">Sitemap</a></nav></footer>
+</body>
+</html>
