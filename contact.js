@@ -18,10 +18,10 @@
       [/privacy|data|delete|remove|stored|message|suggestion|contact|प्राइवेसी|डेटा|डिलीट|सुझाव|मैसेज/i,'Contact messages are saved privately for authorized IMAGL administrators to review. Your name and reply email are optional. Never send passwords, payment details, or sensitive information.','Contact messages केवल authorized IMAGL administrators के review के लिए private तौर पर save होते हैं। Name और reply email optional हैं। Password, payment या sensitive जानकारी न भेजें।']
     ];
     const hit=faqs.find(([re])=>re.test(q));
-    return hit?(hi?hit[2]:hit[1]):(hi?'मैं IMAGL, account, password recovery, stories और community के बारे में जानकारी दे सकता हूँ। किसी और बात में मदद चाहिए तो “Leave a message” दबाकर team को संदेश भेजें।':'I’m IMAGL Mitra, the site receptionist. I can help with IMAGL, accounts, password recovery, stories, and the community. For anything else, choose “Leave a message” and I’ll pass it to the team.');
+    return hit?(hi?hit[2]:hit[1]):(hi?'मैं Mitra हूँ, आपकी IMAGL virtual receptionist। मैं IMAGL, account, password recovery, stories और community के बारे में जानकारी दे सकती हूँ। किसी और बात में मदद चाहिए तो “Leave a message” दबाकर team को संदेश भेजें।':'I’m IMAGL Mitra, the site receptionist. I can help with IMAGL, accounts, password recovery, stories, and the community. For anything else, choose “Leave a message” and I’ll pass it to the team.');
   }
   function ask(raw){const q=raw.trim();if(q.length<3){sayStatus('Please type a little more so I can understand your question.','error');return;}if(q.length>400){sayStatus('Please keep your question under 400 characters.','error');return;}addMessage('visitor',q);addMessage('assistant',answerFor(q));sayStatus('Ask another question, or choose “Leave a message” if you need the team.');form.elements.question.value='';form.elements.question.focus();}
-  addMessage('assistant','Hello, I’m IMAGL Mitra, your site receptionist. Ask me about IMAGL, accounts, stories, or the community—or leave a message for our team.');
+  addMessage('assistant','Hello, I’m Mitra, your IMAGL virtual receptionist. Ask me about IMAGL, accounts, stories, or the community—or leave a message for our team.');
   form.querySelectorAll('[data-question]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.question)));
   form.querySelector('[data-question-send]').addEventListener('click',()=>ask(form.elements.question.value));
   form.elements.question.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ask(form.elements.question.value);}});
