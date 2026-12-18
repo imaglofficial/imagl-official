@@ -1,5 +1,43 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#97001d"><title>CREATE YOUR ACCOUNT | IMAGL OFFICIAL</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="client.js"></script><script src="common.js"></script>
-
-<link rel="stylesheet" href="community.css"><link rel="stylesheet" href="intro.css">
-<script src="auth.js"></script><script src="intro.js"></script>
-</head><body><nav class="top-links"><a href="index.html">IMAGL HOME</a><a href="stories.html">Stories</a><a href="share-story.html">Share Story</a><a href="community.html">Community</a><a href="youtube.html">YouTube</a><a href="profile.html">Profile</a><a href="notifications.html">Notifications</a></nav><main class="page-wrap tool-page"><p class="section-kicker">IMAGL OFFICIAL · EVERY VOICE MATTERS</p><h1>CREATE YOUR ACCOUNT</h1><section class="panel"><form data-auth-form="signup"><label class="field">Display name<input name="name" required maxlength="80"></label><label class="field">Email<input name="email" type="email" required></label><label class="field">Password<input name="password" type="password" required minlength="8"></label><button class="button button-red">SIGN UP</button><p id="status" role="status"></p></form></section></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#97001d">
+  <title>CREATE YOUR ACCOUNT | IMAGL OFFICIAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="community.css"><link rel="stylesheet" href="auth.css"><link rel="stylesheet" href="intro.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="client.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="intro.js"></script>
+</head>
+<body>
+  <nav class="top-links"><a href="index.html">IMAGL HOME</a><a href="stories.html">Stories</a><a href="share-story.html">Share Story</a><a href="community.html">Community</a><a href="youtube.html">YouTube</a></nav>
+  <main class="page-wrap tool-page auth-wrap">
+    <p class="section-kicker">IMAGL OFFICIAL · EVERY VOICE MATTERS</p><h1>YOUR VOICE BELONGS HERE</h1>
+    <section class="panel auth-panel">
+      <p class="auth-intro">Create a private account to join the conversation and keep your stories together.</p>
+      <form data-auth-form="signup">
+        <div data-signup-fields>
+          <label class="field">Display name<input name="name" autocomplete="name" required maxlength="80"></label>
+          <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="new-password" required minlength="8"><small>Use at least 8 characters.</small></label>
+          <button class="button button-red" type="submit">CREATE ACCOUNT</button>
+        </div>
+        <div class="otp-step" data-otp-step hidden>
+          <span class="auth-step">STEP 2 OF 2 · EMAIL VERIFICATION</span>
+          <h2>CHECK YOUR INBOX</h2>
+          <p>Enter the 6-digit code sent to <strong data-otp-email></strong>. This verifies your email before your account is ready.</p>
+          <label class="field">Verification code<input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" aria-label="6-digit verification code"></label>
+          <button class="button button-red" type="button" data-verify-code>VERIFY &amp; CREATE ACCOUNT</button>
+          <button class="auth-text-button" type="button" data-resend-code>Send a new code</button>
+        </div>
+        <p id="status" class="auth-status" role="status" aria-live="polite"></p>
+      </form>
+      <section class="auth-success" data-account-success hidden aria-live="polite">
+        <span class="auth-success-mark" aria-hidden="true">✓</span><span class="auth-step">EMAIL VERIFIED</span>
+        <h2 data-success-name>Welcome to IMAGL.</h2><p>Your account is ready. Taking you to your profile…</p>
+        <div class="success-progress" aria-hidden="true"><span></span></div>
+      </section>
+      <p class="auth-switch">Already part of IMAGL? <a href="login.html">Sign in</a></p>
+    </section>
+  </main>
+</body>
+</html>
