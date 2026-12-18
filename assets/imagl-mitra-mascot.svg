@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" role="img" aria-labelledby="title desc">
+<title id="title">IMAGL Mitra listening mascot</title><desc id="desc">A friendly burgundy and cream cartoon companion waving hello.</desc>
+<ellipse cx="79" cy="166" rx="45" ry="8" fill="#650014" opacity=".12"/>
+<path d="M50 124c-7 7-12 20-12 34 0 5 4 8 9 8h65c5 0 9-3 9-8 0-14-5-27-12-34" fill="#97001d"/>
+<path d="M54 133c8-7 16-10 25-10s17 3 25 10v21H54z" fill="#fff4ef"/>
+<path d="M67 144c3-5 7-7 12-7s9 2 12 7c-3 5-7 8-12 8s-9-3-12-8z" fill="#c20b2c"/>
+<path d="M73 144h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<path d="M53 147H39c-7 0-10 6-10 12v1" fill="none" stroke="#97001d" stroke-width="11" stroke-linecap="round"/>
+<circle cx="29" cy="161" r="6" fill="#f3b5a8"/>
+<path d="M67 161v7m24-7v7" stroke="#650014" stroke-width="10" stroke-linecap="round"/>
+<path d="M57 44c0-18 10-29 23-29s23 11 23 29" fill="none" stroke="#650014" stroke-width="4" stroke-linecap="round"/>
+<circle cx="80" cy="68" r="43" fill="#97001d"/>
+<path d="M44 70c0-22 16-39 36-39s36 17 36 39v10c0 19-16 34-36 34S44 99 44 80z" fill="#fff4ef"/>
+<path d="M42 67c2-24 17-39 38-39s36 15 38 39c-9-7-16-17-19-29-12 12-31 20-57 21z" fill="#97001d"/>
+<circle cx="67" cy="76" r="3.8" fill="#26030a"/><circle cx="93" cy="76" r="3.8" fill="#26030a"/>
+<path d="M72 91c4 5 12 5 16 0" fill="none" stroke="#c20b2c" stroke-width="3" stroke-linecap="round"/>
+<circle cx="56" cy="88" r="5" fill="#f3b5a8" opacity=".75"/><circle cx="104" cy="88" r="5" fill="#f3b5a8" opacity=".75"/>
+<g class="mitra-wave" transform="rotate(-8 111 108)">
+ <path d="M109 112c9 0 13-8 17-19l7-18" fill="none" stroke="#97001d" stroke-width="11" stroke-linecap="round"/>
+ <path d="M132 79l-4-12m8 11 2-14m3 15 7-11m-14 11 11-5" fill="none" stroke="#f3b5a8" stroke-width="6" stroke-linecap="round"/>
+ <animateTransform attributeName="transform" type="rotate" values="-8 111 108;9 111 108;-8 111 108" dur="1.35s" repeatCount="indefinite"/>
+</g>
+<path d="M63 119h34" stroke="#650014" stroke-width="2" opacity=".25"/>
+</svg>
