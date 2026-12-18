@@ -21,7 +21,7 @@ const $=s=>document.querySelector(s); const say=(el,msg,bad=false)=>{if(el){el.t
     prompt.textContent = 'Ask me';
     const mascot = document.createElement('img');
     mascot.className = 'mitra-mascot';
-    mascot.src = 'assets/imagl-mitra-photo.svg';
+    mascot.src = 'assets/imagl-mitra-photo.svg?v=3373';
     mascot.alt = '';
     mascot.width = 480;
     mascot.height = 500;
