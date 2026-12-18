@@ -32,18 +32,9 @@
     form.querySelectorAll('[data-question]').forEach(button=>button.disabled=true);
     form.elements.question.value='';
     addMessage('visitor',q);
-    sayStatus('Mitra is thinking…');
     try{
-      if(!window.sb)throw new Error('Chat service is unavailable');
-      const messages=transcript.slice(-10).map(item=>({role:item.role==='visitor'?'user':'assistant',content:item.text.slice(0,700)}));
-      const {data,error}=await sb.functions.invoke('imagl-mitra',{body:{messages}});
-      if(error||typeof data?.reply!=='string'||!data.reply.trim())throw error||new Error('Empty reply');
-      addMessage('assistant',data.reply.trim());
-      sayStatus('Ask another question, or choose “Leave a message” if you need the team.');
-    }catch(error){
-      console.warn('IMAGL Mitra AI is unavailable; using the verified site guide.',error);
       addMessage('assistant',answerFor(q));
-      sayStatus('Mitra AI is temporarily unavailable; this is a quick answer from the IMAGL site guide.','error');
+      sayStatus('Ask another question, or choose “Leave a message” if you need the team.');
     }finally{
       asking=false;
       askButton.disabled=false;
