@@ -17,12 +17,26 @@
       <div class="chat-log" data-chat-log aria-live="polite" aria-relevant="additions text" role="log"></div>
       <form class="chat-form" data-chat-form novalidate>
         <div class="chat-step" data-chat-step="topic">
-          <p class="chat-question">What would you like to share?</p>
-          <div class="chat-topic-list">
-            <button type="button" class="chat-choice" data-topic="Suggestion">A suggestion</button>
-            <button type="button" class="chat-choice" data-topic="Question">A question</button>
-            <button type="button" class="chat-choice" data-topic="Feedback">Website feedback</button>
-            <button type="button" class="chat-choice" data-topic="Other">Something else</button>
+          <div class="mitra-question-tools">
+            <p class="chat-question">ASK IMAGL MITRA</p>
+            <div class="mitra-question-chips">
+              <button type="button" class="chat-choice" data-question="Who is IMAGL’s CEO?">Who is the CEO?</button>
+              <button type="button" class="chat-choice" data-question="How do I create an account?">Create an account</button>
+              <button type="button" class="chat-choice" data-question="How do I reset my password?">Reset password</button>
+            </div>
+            <div class="mitra-ask-row">
+              <input name="question" type="text" maxlength="400" autocomplete="off" aria-label="Ask IMAGL Mitra a question" placeholder="Ask anything about IMAGL…">
+              <button type="button" class="button button-red" data-question-send>ASK <span>→</span></button>
+            </div>
+          </div>
+          <div class="mitra-message-start">
+            <p class="chat-question">OR SEND A MESSAGE TO OUR TEAM</p>
+            <div class="chat-topic-list">
+              <button type="button" class="chat-choice" data-topic="Suggestion">Leave a suggestion</button>
+              <button type="button" class="chat-choice" data-topic="Feedback">Website feedback</button>
+              <button type="button" class="chat-choice" data-topic="Question">Ask the team</button>
+              <button type="button" class="chat-choice" data-topic="Other">Something else</button>
+            </div>
           </div>
         </div>
         <div class="chat-step" data-chat-step="details" hidden>
