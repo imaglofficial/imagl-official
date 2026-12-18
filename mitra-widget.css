@@ -1,0 +1,10 @@
+.mitra-float{position:fixed;right:clamp(14px,2.5vw,32px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:9999;width:116px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 8px 8px;border:1px solid rgba(151,0,29,.14);border-radius:72px 72px 24px 24px;background:rgba(255,250,248,.96);box-shadow:0 12px 34px rgba(67,0,13,.2);color:var(--ink,#26030a);text-align:center;backdrop-filter:blur(10px);transition:transform .2s ease,box-shadow .2s ease}
+.mitra-float:hover,.mitra-float:focus-visible{transform:translateY(-4px);box-shadow:0 16px 38px rgba(67,0,13,.28)}
+.mitra-float:focus-visible{outline:3px solid #c20b2c;outline-offset:4px}
+.mitra-ask{position:relative;padding:5px 13px;border-radius:99px;background:var(--red,#97001d);color:#fff;font:700 11px/1 Inter,Arial,sans-serif;letter-spacing:.04em}
+.mitra-ask:after{position:absolute;left:50%;bottom:-4px;width:8px;height:8px;content:"";background:inherit;transform:translateX(-50%) rotate(45deg)}
+.mitra-mascot{display:block;width:88px;height:96px;object-fit:contain;margin-top:2px;animation:mitra-bob 3.8s ease-in-out infinite}
+.mitra-name{font:700 10px/1.2 Inter,Arial,sans-serif;letter-spacing:.075em;text-transform:uppercase;color:var(--red,#97001d)}
+@keyframes mitra-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:600px){.mitra-float{right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:96px;padding:7px 6px 7px;border-radius:60px 60px 20px 20px}.mitra-mascot{width:74px;height:82px}.mitra-name{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.mitra-mascot{animation:none}}
