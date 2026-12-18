@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s); const say=(el,msg,bad=false)=>{if(el){el.textContent=msg;el.classList.toggle('danger',bad)}}; const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const requireLogin=()=>{if(!window.imaglUser){location.href='login.html';return false}return true};
 
 (() => {
+  if (/\/(?:contact(?:\.html)?)\/?$/i.test(window.location.pathname)) return;
   if (document.querySelector('.mitra-float')) return;
   if (!document.querySelector('link[data-mitra-widget]')) {
     const styles = document.createElement('link');
