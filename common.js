@@ -21,10 +21,10 @@ const $=s=>document.querySelector(s); const say=(el,msg,bad=false)=>{if(el){el.t
     prompt.textContent = 'Ask me';
     const mascot = document.createElement('img');
     mascot.className = 'mitra-mascot';
-    mascot.src = 'assets/imagl-mitra-mascot.svg';
+    mascot.src = 'assets/imagl-mitra-photo.svg';
     mascot.alt = '';
-    mascot.width = 88;
-    mascot.height = 96;
+    mascot.width = 480;
+    mascot.height = 500;
     mascot.loading = 'lazy';
     const name = document.createElement('span');
     name.className = 'mitra-name';
