@@ -1,42 +1,43 @@
-IMAGL OFFICIAL — DIGITAL COMMUNITY (VELVET RED / WHITE BRAND EDITION)
+IMAGL OFFICIAL — SITE AND ACCOUNT SETUP
 
-IMPORTANT
-This is a starter implementation that preserves your existing index.html, style.css and image assets. Supabase credentials are intentionally placeholders. Database-backed features will work only after the SQL and RLS setup below. Do not share your service_role key.
+1. SITE CODE
+Deploy the repository through the existing Cloudflare Pages/Workers setup. The signup, login, password recovery, Contact page, artwork section, and legal pages are static site files.
 
-STEP 1 — BACKUP
-Download/copy your current GitHub repository before replacing files.
+2. CONTACT INBOX DATABASE
+For a new Supabase project, run `schema.sql` first, then apply the migrations in `supabase/migrations/` in timestamp order. For an existing project, apply only migrations that are not already listed in its migration history. Recent migrations `20261218073554_contact_inbox.sql` and `20261218074048_story_status_notifications.sql` add the private IMAGL Mitra inbox, align public story visibility with the live `accepted` status, and create private per-user notifications.
 
-STEP 2 — UPLOAD
-Extract this ZIP. Upload the contents (not the outer folder) into the ROOT of your existing GitHub repository. Keep index.html at root and keep the assets folder. Choose replace when GitHub asks. Commit changes. Cloudflare Pages should redeploy.
+The contact migration creates a private contact-submissions table. Visitors can insert messages; only a signed-in user with app_metadata.role = admin can read or update them. Do not grant public SELECT access. The story/notifications migration also creates an RLS-protected user notification table and allows only admins to insert notifications.
 
-STEP 3 — SUPABASE CONFIG
-Open config.js. Replace PASTE_SUPABASE_PROJECT_URL with Supabase Project URL and PASTE_SUPABASE_ANON_PUBLIC_KEY with the publishable/anon key from Project Settings > API. Never use service_role.
+3. EMAIL VERIFICATION CODE
+In Supabase Authentication > Email Templates, edit the Confirm signup template:
+  Subject: Your IMAGL verification code
+  Body: use supabase/email-templates/verification-code.html
 
-STEP 4 — DATABASE
-Supabase > SQL Editor > New query. Paste all of supabase/schema.sql and Run. This creates tables and RLS policies.
+The template uses {{ .Token }} so signup sends a one-time code instead of requiring an email-link click. Keep the Supabase token expiry configured in Authentication settings; the email does not assume a fixed expiry.
 
-STEP 5 — EMAIL AUTH
-Supabase > Authentication > URL Configuration: set Site URL to your live Cloudflare website URL. Add that URL and /profile.html to Redirect URLs. Configure email confirmation as desired.
+4. PASSWORD RESET EMAIL
+Edit the Password Recovery email template:
+  Subject: Reset your IMAGL password
+  Body: use supabase/email-templates/password-recovery.html
 
-STEP 6 — ADMIN
-Admin UI checks the authenticated user's app_metadata.role = admin. Set this role ONLY through a trusted server/admin process or Supabase dashboard user metadata controls if available in your project. Never allow users to set their own admin role. RLS uses the same JWT app_metadata claim. Sign out/in after role changes to refresh the token.
+In Authentication > URL Configuration, set the live Site URL and add this allowed redirect URL:
+  https://www.imagl.workers.dev/reset-password.html
 
-STEP 7 — TEST
-1. Open /signup.html and create a test account.
-2. Log in at /login.html.
-3. Submit a story at /share-story.html; it should be pending and not public.
-4. Publish a community post at /community.html.
-5. Test /stories.html and /profile.html.
-6. Verify unauthenticated visitors cannot read pending stories or private notifications.
+Add the exact production hostname used by the site. If you also use a custom domain or preview environment, add its relevant callback URL too.
 
-FEATURE STATUS / LIMITATIONS
-- Working starter flows: email signup/login/logout, story submission with anonymous option and approval state, approved stories gallery, community posting, likes, comments, profile display, notification reading, question submission, voice recording/upload helper, admin story approval UI.
-- YouTube page currently links to the channel; latest-video embed/playlist requires your actual channel ID.
-- Voice upload requires creating a private Supabase Storage bucket named voice-stories and configuring Storage RLS policies. Do not make private voice submissions publicly readable.
-- Admin role assignment and notification creation should be performed securely, not from browser JavaScript.
-- Profile editing, avatar upload, comment rendering, likes count, push notifications, password reset, advanced analytics and anti-spam/rate-limits need a subsequent hardening pass before public launch.
-- This is not a production security audit. Test RLS in Supabase before inviting the public.
+5. IMAGL SENDER BRANDING
+To send from an IMAGL sender name instead of Supabase's default, configure a custom SMTP provider in Supabase Authentication settings. Use a sender address on a domain you own, verify that address with the mail provider, and publish the provider's SPF/DKIM records (and DMARC policy) for that domain. Set the sender name to IMAGL OFFICIAL. Do not put SMTP credentials in config.js or any browser file.
 
+The email HTML includes the IMAGL logo. Gmail's sender avatar is controlled separately by the sending mailbox/provider and Gmail's brand identity rules; an email template cannot force every recipient's Gmail avatar to use the website logo.
 
-BRAND DESIGN GUARANTEE
-All added pages use the same existing IMAGL palette: velvet red (#97001d), deep red (#650014), dark red/near-black (#43000d / #26030a), and white/off-white (#ffffff / #fff8f5). No unrelated blue, green, purple, or orange theme has been introduced. The original logo and founder artwork are retained.
+6. PRIVATE ADMIN INBOX
+The inbox is at /admin.html. It requires the authenticated user's app_metadata.role = admin. Assign this role only through a trusted admin/dashboard process; never from browser JavaScript. Sign out and back in after changing a role so the session token refreshes.
+
+7. CHECK THE FLOWS
+- Sign up with an email you control; enter the code on the same page; confirm the account-ready screen.
+- Request a password reset, open the email link, and choose a new password.
+- Send a test message through Contact Us / IMAGL Mitra. Check that a regular user cannot read contact_submissions, then check that an administrator can read it at /admin.html.
+- Confirm an accepted story with public permission appears in Stories, and that users can only see their own notifications.
+- Check the homepage animation, artwork strip, footer links, and mobile layout.
+
+Never share Supabase service_role keys or SMTP credentials. The browser uses only the publishable/anon key from config.js.

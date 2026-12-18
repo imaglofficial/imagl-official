@@ -1,18 +1,19 @@
 html.intro-active,html.intro-active body{overflow:hidden!important}
-.brand-intro{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 38%,#a70a2a 0,#760017 42%,#43000d 100%);color:#fff;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s}
+.brand-intro{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 38%,#a70a2a 0,#760017 42%,#43000d 100%);color:#fff;opacity:0;visibility:hidden;transition:opacity .38s ease,visibility .38s}
 html.intro-active .brand-intro{opacity:1;visibility:visible}
 .brand-intro.is-leaving{opacity:0;visibility:hidden}
-.brand-intro__content{display:flex;flex-direction:column;align-items:center;gap:23px;transform:translateY(10px) scale(.97);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
-.brand-intro.is-visible .brand-intro__content{transform:translateY(0) scale(1);opacity:1}
-.brand-intro__mark{position:relative;width:126px;height:126px;display:grid;place-items:center}
+.brand-intro__content{position:relative;display:flex;flex-direction:column;align-items:center;gap:23px;transform:translateY(10px);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
+.brand-intro.is-visible .brand-intro__content{transform:translateY(0);opacity:1}
+.brand-intro__mark{position:relative;width:126px;height:126px;display:grid;place-items:center;transform-origin:top left;transition:transform .9s cubic-bezier(.18,.82,.22,1)}
 .brand-intro__mark:before,.brand-intro__mark:after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.5);border-radius:50%;animation:imagl-orbit 1.8s ease-out infinite}
 .brand-intro__mark:after{animation-delay:.55s}
 .brand-intro__mark img{position:relative;z-index:1;width:82px;height:82px;object-fit:cover;border:3px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 12px 45px rgba(25,0,5,.35);animation:imagl-pulse 1.8s ease-in-out infinite}
-.brand-intro__title{font:600 13px/1.2 Oswald,Impact,sans-serif;letter-spacing:4px;text-transform:uppercase}
-.brand-intro__skip{font:600 9px/1 Inter,Arial,sans-serif;letter-spacing:2px;color:#ffe3e8;opacity:.8}
+.brand-intro__title{font:600 13px/1.2 Oswald,Impact,sans-serif;letter-spacing:4px;text-transform:uppercase;transition:opacity .25s ease,transform .25s ease}
+.brand-intro__skip{font:600 9px/1 Inter,Arial,sans-serif;letter-spacing:2px;color:#ffe3e8;opacity:.8;transition:opacity .25s ease}
+.brand-intro.is-docking .brand-intro__title,.brand-intro.is-docking .brand-intro__skip{opacity:0;transform:translateY(8px)}
+.brand-intro__mark.is-docking{transform:translate3d(var(--fly-x),var(--fly-y),0) scale(var(--fly-scale))}
+.brand-intro__mark.is-docking:before,.brand-intro__mark.is-docking:after{animation:none;opacity:0}
 @keyframes imagl-orbit{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.3);opacity:0}}
 @keyframes imagl-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@media(prefers-reduced-motion:reduce){.brand-intro__mark:before,.brand-intro__mark:after,.brand-intro__mark img{animation-duration:4s}.brand-intro__content{transition-duration:.12s}}
-
-/* Hide site content on the very first paint while the logo intro is active. */
+@media(prefers-reduced-motion:reduce){.brand-intro__mark:before,.brand-intro__mark:after,.brand-intro__mark img{animation:none}.brand-intro__content,.brand-intro__mark,.brand-intro__title,.brand-intro__skip{transition-duration:.12s}}
 html.intro-active body>:not(.brand-intro){visibility:hidden!important}

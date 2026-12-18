@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" role="img" aria-labelledby="title desc">
+  <title id="title">Your story can light the way</title><desc id="desc">An open book with a guiding path and a bright star in IMAGL's cream and red colours.</desc>
+  <defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffdfc"/><stop offset="1" stop-color="#f4dfe3"/></linearGradient><linearGradient id="path" x2="0" y2="1"><stop stop-color="#c20b2c"/><stop offset="1" stop-color="#650014"/></linearGradient></defs>
+  <rect width="540" height="360" fill="#fff2f3"/><circle cx="270" cy="148" r="118" fill="#f5dce1"/><circle cx="270" cy="148" r="90" fill="none" stroke="#d9aab4" stroke-width="2" stroke-dasharray="3 10"/>
+  <path d="m270 100 10 27 29 1-23 18 8 28-24-16-24 16 8-28-23-18 29-1 10-27Z" fill="#97001d"/>
+  <path d="M111 202c53-19 106-11 159 15v85c-56-24-109-33-159-14v-86Zm318 0c-53-19-106-11-159 15v85c56-24 109-33 159-14v-86Z" fill="url(#paper)" stroke="#650014" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M270 217v83" stroke="#97001d" stroke-width="4"/>
+  <path d="M145 229c35-9 72-4 105 9M145 252c34-8 70-4 105 9M395 229c-35-9-72-4-105 9M395 252c-34-8-70-4-105 9" fill="none" stroke="#b88891" stroke-width="3" stroke-linecap="round"/>
+  <path d="M270 282c-4-24 3-45 20-62 17-18 25-37 19-58" fill="none" stroke="url(#path)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="309" cy="157" r="7" fill="#c20b2c"/><circle cx="299" cy="186" r="4" fill="#c20b2c"/>
+</svg>

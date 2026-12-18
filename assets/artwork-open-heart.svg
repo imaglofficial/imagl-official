@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" role="img" aria-labelledby="title desc">
+  <title id="title">Listen with an open heart</title><desc id="desc">A warm abstract heart and listening lines in IMAGL's velvet red palette.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#b20b31"/><stop offset="1" stop-color="#43000d"/></linearGradient><radialGradient id="glow"><stop stop-color="#f6b8c4" stop-opacity=".25"/><stop offset="1" stop-color="#f6b8c4" stop-opacity="0"/></radialGradient></defs>
+  <rect width="540" height="360" fill="url(#bg)"/><circle cx="270" cy="168" r="198" fill="url(#glow)"/>
+  <g fill="none" stroke="#ffe8ec" stroke-linecap="round" opacity=".7"><path d="M83 185c-20-49-13-102 21-133" stroke-width="3"/><path d="M110 197c-14-34-10-70 13-91" stroke-width="3"/><path d="M457 185c20-49 13-102-21-133" stroke-width="3"/><path d="M430 197c14-34 10-70-13-91" stroke-width="3"/></g>
+  <path d="M270 266s-112-65-112-141c0-40 49-60 82-28l30 30 30-30c33-32 82-12 82 28 0 76-112 141-112 141Z" fill="#fff8f5"/>
+  <path d="M270 241s-82-49-82-108c0-20 21-31 39-15l43 41 43-41c18-16 39-5 39 15 0 59-82 108-82 108Z" fill="#97001d"/>
+  <path d="M270 211c-22-18-39-35-39-55 0-13 13-19 24-9l15 15 15-15c11-10 24-4 24 9 0 20-17 37-39 55Z" fill="#ffdbe2"/>
+  <circle cx="270" cy="169" r="124" fill="none" stroke="#fff8f5" stroke-opacity=".32"/>
+</svg>

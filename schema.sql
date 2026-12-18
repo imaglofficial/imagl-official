@@ -3,11 +3,11 @@ create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, display_name text, bio text default '', avatar_url text, role text not null default 'user', created_at timestamptz default now());
 alter table public.profiles add column if not exists role text not null default 'user';
-create table if not exists public.stories (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null, title text not null, body text not null, name text, category text default 'General', display_name text, is_anonymous boolean default false, contact_email text, youtube_permission boolean default false, allow_publication boolean default false, status text not null default 'pending' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
+create table if not exists public.stories (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null, title text not null, body text not null, name text, category text default 'General', display_name text, is_anonymous boolean default false, contact_email text, youtube_permission boolean default false, allow_publication boolean default false, status text not null default 'pending' check(status in ('pending','accepted','rejected')), created_at timestamptz default now());
 create table if not exists public.posts (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, content text not null check(length(content) between 1 and 1000), status text not null default 'approved' check(status in ('pending','approved','rejected')), created_at timestamptz default now());
 create table if not exists public.post_likes (post_id uuid references public.posts(id) on delete cascade, user_id uuid references auth.users(id) on delete cascade, created_at timestamptz default now(), primary key(post_id,user_id));
 create table if not exists public.comments (id uuid primary key default gen_random_uuid(), post_id uuid references public.posts(id) on delete cascade, user_id uuid references auth.users(id) on delete cascade, content text not null check(length(content) between 1 and 1000), created_at timestamptz default now());
-create table if not exists public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, title text not null, body text not null, is_read boolean default false, created_at timestamptz default now());
+create table if not exists public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, title text not null check(char_length(title) between 1 and 160), body text not null check(char_length(body) between 1 and 2000), is_read boolean not null default false, created_at timestamptz not null default now());
 create table if not exists public.questions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, question text not null check(length(question) between 1 and 2000), status text default 'new', created_at timestamptz default now());
 
 -- Upgrade the earlier IMAGL tables created by the first website version.
@@ -44,7 +44,7 @@ alter table public.profiles enable row level security; alter table public.storie
 drop policy if exists profiles_read on public.profiles; create policy profiles_read on public.profiles for select using (true);
 drop policy if exists profiles_update_self on public.profiles; create policy profiles_update_self on public.profiles for update using(auth.uid()=id) with check(auth.uid()=id);
 -- Stories: anonymous or signed-in submissions are pending; only approved stories are public. Admin sees/moderates all.
-drop policy if exists stories_public_read on public.stories; create policy stories_public_read on public.stories for select using(status='approved' or auth.uid()=user_id or public.is_imagl_admin());
+drop policy if exists stories_public_read on public.stories; create policy stories_public_read on public.stories for select using(status='accepted' or auth.uid()=user_id or public.is_imagl_admin());
 drop policy if exists stories_submit on public.stories; create policy stories_submit on public.stories for insert with check(status='pending' and (user_id is null or user_id=auth.uid()));
 drop policy if exists stories_admin_update on public.stories; create policy stories_admin_update on public.stories for update using(public.is_imagl_admin()) with check(public.is_imagl_admin());
 -- Posts: signed-in users may create; public sees approved; admin moderates.
@@ -59,8 +59,9 @@ drop policy if exists comments_read on public.comments; create policy comments_r
 drop policy if exists comments_insert_self on public.comments; create policy comments_insert_self on public.comments for insert with check(auth.uid()=user_id);
 drop policy if exists comments_delete_self_or_admin on public.comments; create policy comments_delete_self_or_admin on public.comments for delete using(auth.uid()=user_id or public.is_imagl_admin());
 -- Private user data.
-drop policy if exists notifications_self on public.notifications; create policy notifications_self on public.notifications for select using(auth.uid()=user_id);
-drop policy if exists notifications_update_self on public.notifications; create policy notifications_update_self on public.notifications for update using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists notifications_self on public.notifications; create policy notifications_self on public.notifications for select to authenticated using((select auth.uid())=user_id);
+drop policy if exists notifications_update_self on public.notifications; create policy notifications_update_self on public.notifications for update to authenticated using((select auth.uid())=user_id) with check((select auth.uid())=user_id);
+drop policy if exists notifications_admin_insert on public.notifications; create policy notifications_admin_insert on public.notifications for insert to authenticated with check(public.is_imagl_admin());
 drop policy if exists questions_insert_self on public.questions; create policy questions_insert_self on public.questions for insert with check(auth.uid()=user_id);
 drop policy if exists questions_admin_read on public.questions; create policy questions_admin_read on public.questions for select using(public.is_imagl_admin());
 
@@ -94,7 +95,7 @@ do $$ begin
 end $$;
 create or replace function public.is_imagl_admin() returns boolean language sql stable set search_path=public as $ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $;
 drop policy if exists stories_public_read on public.stories;
-create policy stories_public_read on public.stories for select using ((status='approved' and allow_publication=true) or auth.uid()=user_id or public.is_imagl_admin());
+create policy stories_public_read on public.stories for select using ((status='accepted' and allow_publication=true) or auth.uid()=user_id or public.is_imagl_admin());
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('voice-stories', 'voice-stories', false, 25165824, array['audio/webm','audio/mp4','audio/mpeg'])
@@ -232,7 +233,7 @@ drop policy if exists "Story owners and admins can read stories" on public.stori
 drop policy if exists stories_public_read on public.stories;
 create policy stories_public_read on public.stories
 for select to public using (
-  (status = 'approved' and allow_publication = true)
+  (status = 'accepted' and allow_publication = true)
   or (select auth.uid()) = user_id
   or (select public.is_imagl_admin())
   or exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin')
@@ -251,3 +252,9 @@ for select to authenticated using (exists (select 1 from public.profiles p where
 drop policy if exists "Users report posts" on public.reports;
 create policy "Users report posts" on public.reports
 for insert to authenticated with check ((select auth.uid()) = reporter_id);
+
+revoke all on table public.notifications from anon, authenticated;
+grant select on table public.notifications to authenticated;
+grant update (is_read) on table public.notifications to authenticated;
+grant insert (user_id, title, body) on table public.notifications to authenticated;
+

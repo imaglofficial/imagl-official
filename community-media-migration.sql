@@ -26,7 +26,7 @@ do $$ begin
 end $$;
 create or replace function public.is_imagl_admin() returns boolean language sql stable set search_path=public as $ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false); $;
 drop policy if exists stories_public_read on public.stories;
-create policy stories_public_read on public.stories for select using ((status='approved' and allow_publication=true) or auth.uid()=user_id or public.is_imagl_admin());
+create policy stories_public_read on public.stories for select using ((status='accepted' and allow_publication=true) or auth.uid()=user_id or public.is_imagl_admin());
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('voice-stories', 'voice-stories', false, 25165824, array['audio/webm','audio/mp4','audio/mpeg'])
@@ -164,7 +164,7 @@ drop policy if exists "Story owners and admins can read stories" on public.stori
 drop policy if exists stories_public_read on public.stories;
 create policy stories_public_read on public.stories
 for select to public using (
-  (status = 'approved' and allow_publication = true)
+  (status = 'accepted' and allow_publication = true)
   or (select auth.uid()) = user_id
   or (select public.is_imagl_admin())
   or exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin')
@@ -183,3 +183,4 @@ for select to authenticated using (exists (select 1 from public.profiles p where
 drop policy if exists "Users report posts" on public.reports;
 create policy "Users report posts" on public.reports
 for insert to authenticated with check ((select auth.uid()) = reporter_id);
+
