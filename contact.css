@@ -69,3 +69,8 @@
 .mitra-ask-row .button{flex:0 0 auto;min-height:46px;padding:0 16px;font-size:10px}
 .mitra-message-start{display:grid;gap:10px}
 @media(max-width:600px){.mitra-ask-row .button{padding:0 12px}.mitra-question-chips .chat-choice{flex:1 1 auto;text-align:center}}
+
+/* Mitra avatar image + live online dot */
+.mitra-avatar{overflow:hidden;padding:0}
+.mitra-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.mitra-online i{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
