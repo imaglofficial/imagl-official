@@ -91,3 +91,5 @@
 .tool-page .voice-field button:disabled{opacity:.55;cursor:not-allowed}
 .tool-page .voice-field audio{display:block;width:min(100%,420px);margin:12px 0}
 .tool-page .voice-field [data-voice-status]{display:block;margin-top:9px;color:var(--im-muted);font-size:11px;line-height:1.6}
+
+.composer-heart{background:radial-gradient(circle at 32% 28%,#c20b2c,#650014 72%);color:#fff;font-size:21px;box-shadow:0 6px 16px rgba(101,0,20,.35)}
